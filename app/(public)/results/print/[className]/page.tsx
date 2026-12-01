@@ -3,7 +3,8 @@ import { useEffect, useState, Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL || "https://apex-global-academy.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://apex-app-backend-server.onrender.com";
 
 // Helper for ordinals
 function getOrdinal(n: number | string) {

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL || "https://apex-global-academy.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL || "https://apex-app-backend-server.onrender.com";
 
 const CLASS_ORDER = [
   "Pre-Nursery",

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL || "https://apex-global-academy.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL || "https://apex-app-backend-server.onrender.com";
 
 function parseInstructions(raw: string) {
   const text = (raw || "").trim();
