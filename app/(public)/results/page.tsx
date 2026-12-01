@@ -117,7 +117,7 @@ export default function PublicBroadsheet() {
 
       <div
         style={{
-          background: "#F3F4F6",
+          background: "#020617",
           minHeight: "100vh",
           padding: "40px 24px",
           color: "#111827",
@@ -128,7 +128,7 @@ export default function PublicBroadsheet() {
           <div
             className="no-print"
             style={{
-              background: "#FFFFFF",
+              background: "#020a2e",
               padding: "24px",
               borderRadius: "16px",
               marginBottom: "32px",
@@ -137,6 +137,7 @@ export default function PublicBroadsheet() {
               flexWrap: "wrap",
               alignItems: "flex-end",
               boxShadow: "0 4px 20px rgba(0,0,0,0.05)",
+              border: "0px 0px 1px solid gray",
             }}
           >
             <div style={{ flex: 1, minWidth: "150px" }}>
