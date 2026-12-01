@@ -1,0 +1,232 @@
+"use client";
+import { useEffect, useState, Suspense } from "react";
+import { useParams, useSearchParams, useRouter } from "next/navigation";
+
+const API =
+  process.env.NEXT_PUBLIC_API_URL || "https://apex-global-academy.onrender.com";
+
+const SUBJECTS = [
+  "English Studies",
+  "Mathematics",
+  "Basic Science",
+  "Computer Studies",
+  "Physical and Health Education",
+  "Social Studies",
+  "Civic Education",
+  "Islamic Religion Studies",
+  "Agricultural Science",
+  "Hausa",
+  "Arabic",
+  "Cultural and Creative Arts",
+  "Verbal Reasoning",
+  "Quantitative Reasoning",
+  "Handwriting",
+];
+
+function EditResultContent() {
+  const { studentId } = useParams();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+
+  const term = searchParams.get("term") || "First";
+  const session = searchParams.get("session") || "2026/2027";
+  const className = searchParams.get("class") || "Primary 1";
+
+  const [scores, setScores] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    fetch(
+      `${API}/api/app/public-papers/results/student/${studentId}?term=${term}&session=${session}`,
+    )
+      .then((res) => res.json())
+      .then((data) => {
+        const initialScores: Record<string, any> = {};
+        SUBJECTS.forEach((sub) => {
+          const existing = data.subjects?.find((s: any) => s.subject === sub);
+          initialScores[sub] = {
+            ca1: existing?.ca1 || "",
+            ca2: existing?.ca2 || "",
+            ca3: existing?.ca3 || "",
+            exam: existing?.exam || "",
+          };
+        });
+        setScores(initialScores);
+      })
+      .finally(() => setLoading(false));
+  }, [studentId, term, session]);
+
+  const handleChange = (subject: string, field: string, value: string) => {
+    const num = parseInt(value) || 0;
+    setScores((prev) => ({
+      ...prev,
+      [subject]: { ...prev[subject], [field]: num },
+    }));
+  };
+
+  const handleSave = async () => {
+    setSaving(true);
+    const subjectsArray = SUBJECTS.map((sub) => ({
+      subject: sub,
+      ca1: scores[sub]?.ca1 || 0,
+      ca2: scores[sub]?.ca2 || 0,
+      ca3: scores[sub]?.ca3 || 0,
+      exam: scores[sub]?.exam || 0,
+    })).filter((s) => s.ca1 > 0 || s.ca2 > 0 || s.ca3 > 0 || s.exam > 0);
+
+    try {
+      const res = await fetch(`${API}/api/app/public-papers/results/update`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studentId,
+          class: className,
+          term,
+          session,
+          subjects: subjectsArray,
+        }),
+      });
+      if (!res.ok) throw new Error("Failed to save");
+
+      alert("Result saved successfully!");
+      router.push("/results");
+      router.refresh();
+    } catch (err) {
+      alert("Error saving result.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading)
+    return (
+      <div
+        style={{
+          color: "#fff",
+          padding: 50,
+          background: "#020617",
+          height: "100vh",
+        }}
+      >
+        Loading...
+      </div>
+    );
+
+  return (
+    <div
+      style={{
+        background: "#020617",
+        minHeight: "100vh",
+        padding: "24px",
+        color: "#fff",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: "800px",
+          margin: "0 auto",
+          background: "#0f172a",
+          padding: "30px",
+          borderRadius: "12px",
+        }}
+      >
+        <h1 style={{ marginBottom: "20px", fontSize: "24px" }}>Edit Results</h1>
+        <p style={{ color: "#94a3b8", marginBottom: "30px" }}>
+          Class: {className} | Term: {term} | Session: {session}
+        </p>
+
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            fontSize: "14px",
+          }}
+        >
+          <thead>
+            <tr
+              style={{
+                borderBottom: "1px solid #334155",
+                color: "#94a3b8",
+                textAlign: "left",
+              }}
+            >
+              <th style={{ padding: "10px" }}>Subject</th>
+              <th style={{ padding: "10px", width: "80px" }}>CA1 (10)</th>
+              <th style={{ padding: "10px", width: "80px" }}>CA2 (10)</th>
+              <th style={{ padding: "10px", width: "80px" }}>CA3 (10)</th>
+              <th style={{ padding: "10px", width: "80px" }}>Exam (70)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SUBJECTS.map((sub) => (
+              <tr key={sub} style={{ borderBottom: "1px solid #1e293b" }}>
+                <td style={{ padding: "10px", fontWeight: 600 }}>{sub}</td>
+                {["ca1", "ca2", "ca3", "exam"].map((field) => (
+                  <td key={field} style={{ padding: "5px" }}>
+                    <input
+                      type="number"
+                      value={scores[sub]?.[field] || ""}
+                      onChange={(e) => handleChange(sub, field, e.target.value)}
+                      style={{
+                        width: "100%",
+                        padding: "8px",
+                        borderRadius: "6px",
+                        background: "#020617",
+                        border: "1px solid #334155",
+                        color: "#fff",
+                        textAlign: "center",
+                      }}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div style={{ display: "flex", gap: "10px", marginTop: "30px" }}>
+          <button
+            onClick={() => router.back()}
+            style={{
+              flex: 1,
+              padding: "12px",
+              background: "#334155",
+              color: "#fff",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: "bold",
+            }}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            style={{
+              flex: 2,
+              padding: "12px",
+              background: "#10b981",
+              color: "#fff",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+              fontWeight: "bold",
+            }}
+          >
+            {saving ? "Saving..." : "Save & Recalculate Positions"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function EditResult() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <EditResultContent />
+    </Suspense>
+  );
+}

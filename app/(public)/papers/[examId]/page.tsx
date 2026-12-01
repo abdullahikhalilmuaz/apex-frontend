@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API =
+  process.env.NEXT_PUBLIC_API_URL || "https://apex-global-academy.onrender.com";
 
 type Objective = {
   number: number;
@@ -162,7 +163,7 @@ export default function ExamPaper() {
               <b>Time:</b> {exam.duration}
             </div>
             <div>
-              <b>Marks:</b> {exam.totalMarks}
+              <b>Marks:</b> 40
             </div>
           </div>
 
@@ -224,9 +225,7 @@ export default function ExamPaper() {
                   <div key={e.number} style={S.question}>
                     <div style={S.qText}>
                       <b>{e.number}.</b> {e.text}
-                      {e.marks ? (
-                        <span style={S.marks}> ({e.marks} marks)</span>
-                      ) : null}
+                      {e.marks ? "" : null}
                     </div>
                     <div>
                       {Array.from({ length: lines }).map((_, i) => (
