@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL || "https://apex-app-backend-server.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://apex-app-backend-server.onrender.com";
 
 const CLASSES = [
   "Pre-Nursery",
@@ -28,6 +30,7 @@ function getOrdinal(n: number | string) {
 }
 
 export default function PublicBroadsheet() {
+  const router = useRouter();
   const [className, setClassName] = useState("Primary 1");
   const [term, setTerm] = useState("First");
   const [session, setSession] = useState("2026/2027");
@@ -46,7 +49,18 @@ export default function PublicBroadsheet() {
       .then((r) => r.json())
       .then((data) => {
         if (!Array.isArray(data)) throw new Error("Invalid response");
-        setResults(data);
+
+        // Sort by Position (1st to last). Students without results go to the bottom.
+        const sorted = [...data].sort((a, b) => {
+          const posA = typeof a.position === "number" ? a.position : 9999;
+          const posB = typeof b.position === "number" ? b.position : 9999;
+          if (posA !== posB) return posA - posB;
+          return (a.studentId?.firstName || "").localeCompare(
+            b.studentId?.firstName || "",
+          );
+        });
+
+        setResults(sorted);
 
         const subjectSet = new Set<string>();
         data.forEach((r: any) => {
@@ -118,6 +132,7 @@ export default function PublicBroadsheet() {
               gap: "16px",
               flexWrap: "wrap",
               alignItems: "flex-end",
+              boxShadow: "0 10px 30px -10px rgba(0,0,0,0.5)",
             }}
           >
             <div style={{ flex: 1, minWidth: "150px" }}>
@@ -227,25 +242,38 @@ export default function PublicBroadsheet() {
                 background: "#ffffff",
                 color: "#000",
                 padding: "30px",
-                borderRadius: "8px",
+                borderRadius: "12px",
                 overflowX: "auto",
+                boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
               }}
             >
-              <div style={{ textAlign: "center", marginBottom: "20px" }}>
+              <div style={{ textAlign: "center", marginBottom: "25px" }}>
                 <h1
                   style={{
-                    fontSize: "22px",
+                    fontSize: "24px",
                     margin: 0,
                     textTransform: "uppercase",
                     fontFamily: "Georgia, serif",
+                    letterSpacing: "1px",
                   }}
                 >
                   APEX GLOBAL ACADEMY
                 </h1>
-                <h2 style={{ fontSize: "16px", margin: "5px 0" }}>
+                <h2
+                  style={{ fontSize: "16px", margin: "5px 0", color: "#333" }}
+                >
                   {term} TERM BROADSHEET · {session}
                 </h2>
-                <h3 style={{ fontSize: "14px", margin: 0 }}>
+                <h3
+                  style={{
+                    fontSize: "14px",
+                    margin: 0,
+                    background: "#f1f5f9",
+                    display: "inline-block",
+                    padding: "4px 12px",
+                    borderRadius: "20px",
+                  }}
+                >
                   Class: {className}
                 </h3>
               </div>
@@ -260,31 +288,62 @@ export default function PublicBroadsheet() {
                 }}
               >
                 <thead>
-                  <tr style={{ background: "#eee" }}>
-                    <th style={S.th}>Pos</th>
-                    <th style={{ ...S.th, textAlign: "left" }}>Student Name</th>
+                  <tr style={{ background: "#f8fafc", color: "#475569" }}>
+                    <th style={{ ...S.th, width: "40px" }}>Pos</th>
+                    <th
+                      style={{ ...S.th, textAlign: "left", minWidth: "150px" }}
+                    >
+                      Student Name
+                    </th>
                     {subjects.map((sub) => (
                       <th
                         key={sub}
-                        style={{ ...S.th, fontSize: "9px", padding: "4px" }}
+                        style={{
+                          ...S.th,
+                          fontSize: "9px",
+                          padding: "10px 4px",
+                          verticalAlign: "bottom",
+                        }}
                       >
                         {sub}
                       </th>
                     ))}
-                    <th style={{ ...S.th, background: "#ddd" }}>Total</th>
-                    <th style={{ ...S.th, background: "#ddd" }}>Avg</th>
                     <th
-                      className="no-print"
-                      style={{ ...S.th, background: "#2563eb", color: "#fff" }}
+                      style={{
+                        ...S.th,
+                        background: "#e2e8f0",
+                        color: "#0f172a",
+                      }}
                     >
-                      Action
+                      Total
+                    </th>
+                    <th
+                      style={{
+                        ...S.th,
+                        background: "#e2e8f0",
+                        color: "#0f172a",
+                      }}
+                    >
+                      Avg
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {results.map((r, i) => (
-                    <tr key={r._id || r.studentId._id}>
-                      <td style={{ ...S.td, fontWeight: "bold" }}>
+                    <tr
+                      key={r._id || r.studentId._id}
+                      style={{
+                        borderBottom: "1px solid #e2e8f0",
+                        background: i % 2 === 0 ? "#fff" : "#fcfcfc",
+                      }}
+                    >
+                      <td
+                        style={{
+                          ...S.td,
+                          fontWeight: "bold",
+                          color: r.position === 1 ? "#d97706" : "#333",
+                        }}
+                      >
                         {getOrdinal(r.position)}
                       </td>
                       <td
@@ -294,17 +353,27 @@ export default function PublicBroadsheet() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        <a
-                          href={`/results/${r.studentId?._id}?term=${term}&session=${encodeURIComponent(session)}`}
-                          target="_blank"
+                        <span
+                          onClick={() =>
+                            router.push(
+                              `/results/${r.studentId?._id}/edit?term=${term}&session=${encodeURIComponent(session)}&class=${encodeURIComponent(className)}`,
+                            )
+                          }
                           style={{
                             color: "#2563eb",
-                            textDecoration: "underline",
+                            textDecoration: "none",
                             fontWeight: "bold",
+                            cursor: "pointer",
                           }}
+                          onMouseOver={(e) =>
+                            (e.currentTarget.style.textDecoration = "underline")
+                          }
+                          onMouseOut={(e) =>
+                            (e.currentTarget.style.textDecoration = "none")
+                          }
                         >
                           {r.studentId?.firstName} {r.studentId?.lastName}
-                        </a>
+                        </span>
                       </td>
                       {subjects.map((sub) => {
                         const score = r.subjects?.find(
@@ -320,28 +389,13 @@ export default function PublicBroadsheet() {
                         style={{
                           ...S.td,
                           fontWeight: "bold",
-                          background: "#f9f9f9",
+                          color: "#0f172a",
                         }}
                       >
                         {r.totalScore || 0}
                       </td>
-                      <td style={{ ...S.td, background: "#f9f9f9" }}>
+                      <td style={{ ...S.td, color: "#475569" }}>
                         {r.average || 0}
-                      </td>
-                      <td className="no-print" style={S.td}>
-                        <a
-                          href={`/results/${r.studentId?._id}/edit?term=${term}&session=${encodeURIComponent(session)}&class=${encodeURIComponent(className)}`}
-                          style={{
-                            background: "#10b981",
-                            color: "#fff",
-                            padding: "4px 8px",
-                            borderRadius: "4px",
-                            textDecoration: "none",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          Edit
-                        </a>
                       </td>
                     </tr>
                   ))}
@@ -358,24 +412,31 @@ export default function PublicBroadsheet() {
 const S: Record<string, React.CSSProperties> = {
   select: {
     width: "100%",
-    padding: "10px",
+    padding: "12px",
     borderRadius: "8px",
     background: "#020617",
     border: "1px solid #334155",
     color: "#fff",
     fontSize: "14px",
+    outline: "none",
+    cursor: "pointer",
   },
   printBtn: {
     background: "#2563eb",
     color: "#fff",
     border: "none",
-    padding: "10px 24px",
+    padding: "12px 24px",
     borderRadius: "8px",
     fontWeight: 700,
     cursor: "pointer",
     fontSize: "14px",
-    height: "42px",
+    height: "44px",
+    transition: "all 0.2s",
   },
-  th: { border: "1px solid #000", padding: "8px", fontWeight: "bold" },
-  td: { border: "1px solid #000", padding: "6px" },
+  th: {
+    borderBottom: "2px solid #cbd5e1",
+    padding: "12px 8px",
+    fontWeight: "bold",
+  },
+  td: { padding: "10px 8px" },
 };

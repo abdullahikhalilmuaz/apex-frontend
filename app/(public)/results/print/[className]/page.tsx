@@ -15,6 +15,28 @@ function getOrdinal(n: number | string) {
   return num + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
+// Helper to get remark based on grade
+function getRemark(grade: string) {
+  if (grade === "A") return "Excellent performance. Keep it up!";
+  if (grade === "B") return "Very good result. You can do better.";
+  if (grade === "C") return "Good effort. Work harder next term.";
+  if (grade === "D") return "Fair result. Needs improvement.";
+  return "Poor performance. Extra attention required.";
+}
+
+// Helper to assign handwriting fonts based on class
+function getTeacherFont(className: string) {
+  if (className.includes("Nursery") || className.includes("Pre"))
+    return "'Indigo Flower', cursive";
+  if (
+    className.includes("Primary 1") ||
+    className.includes("Primary 2") ||
+    className.includes("Primary 3")
+  )
+    return "'Caveat', cursive";
+  return "'Dancing Script', cursive";
+}
+
 function PrintAllResultsContent() {
   const params = useParams<{ className: string }>();
   const className = decodeURIComponent(params.className);
@@ -36,7 +58,17 @@ function PrintAllResultsContent() {
         if (!res.ok) throw new Error("Failed to fetch results");
         return res.json();
       })
-      .then((data) => setResults(Array.isArray(data) ? data : []))
+      .then((data) => {
+        // Sort by Position (1st to last)
+        const sorted = Array.isArray(data)
+          ? [...data].sort((a, b) => {
+              const posA = typeof a.position === "number" ? a.position : 9999;
+              const posB = typeof b.position === "number" ? b.position : 9999;
+              return posA - posB;
+            })
+          : [];
+        setResults(sorted);
+      })
       .catch(() => setError("No results found for this class."))
       .finally(() => setLoading(false));
   }, [className, term, session]);
@@ -82,19 +114,13 @@ function PrintAllResultsContent() {
     return count > 0 ? (totalScore / count).toFixed(2) : "0.00";
   };
 
-  // Helper for Remark
-  const getRemark = (grade: string, teacherRemark: string) => {
-    if (teacherRemark) return teacherRemark;
-    if (grade === "A") return "EXCELLENT";
-    if (grade === "B") return "VERY GOOD";
-    if (grade === "C") return "GOOD";
-    if (grade === "D") return "PASS";
-    return "FAIL";
-  };
+  const teacherFont = getTeacherFont(className);
 
   return (
     <>
       <style jsx global>{`
+        @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Indie+Flower&family=Shadows+Into+Light&display=swap");
+
         @media print {
           @page {
             size: portrait;
@@ -127,6 +153,10 @@ function PrintAllResultsContent() {
             page-break-after: always;
             break-after: page;
           }
+          .report-card {
+            border: 1px solid #000 !important;
+            box-shadow: none !important;
+          }
         }
       `}</style>
 
@@ -139,7 +169,6 @@ function PrintAllResultsContent() {
         }}
         className="print-area"
       >
-        {/* Actions (Hidden on Print) */}
         <div
           className="no-print"
           style={{
@@ -182,14 +211,15 @@ function PrintAllResultsContent() {
         {results.map((r, index) => (
           <div
             key={r.studentId._id}
-            className={index !== results.length - 1 ? "page-break" : ""}
+            className={`report-card ${index !== results.length - 1 ? "page-break" : ""}`}
             style={{
               background: "#fff",
               color: "#000",
-              padding: "30px",
+              padding: "40px",
               maxWidth: "900px",
               margin: "0 auto 40px auto",
-              border: "2px solid #000",
+              borderRadius: "8px",
+              boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
             }}
           >
             {/* Header */}
@@ -197,22 +227,36 @@ function PrintAllResultsContent() {
               style={{
                 textAlign: "center",
                 borderBottom: "2px solid #000",
-                paddingBottom: "10px",
+                paddingBottom: "15px",
                 marginBottom: "20px",
               }}
             >
               <h1
                 style={{
-                  fontSize: "24px",
+                  fontSize: "26px",
                   margin: "0 0 5px 0",
                   textTransform: "uppercase",
-                  fontWeight: "bold",
+                  fontWeight: "900",
+                  letterSpacing: "1px",
                 }}
               >
                 APEX GLOBAL ACADEMY
               </h1>
-              <h2 style={{ fontSize: "16px", margin: "0" }}>
-                {term} TERM REPORT CARD · {session}
+              <p style={{ margin: "0", fontSize: "12px", color: "#444" }}>
+                Barhim, Mani Road, Katsina | +234 806 536 8767
+              </p>
+              <h2
+                style={{
+                  fontSize: "16px",
+                  margin: "10px 0 0 0",
+                  background: "#000",
+                  color: "#fff",
+                  display: "inline-block",
+                  padding: "4px 16px",
+                  borderRadius: "4px",
+                }}
+              >
+                {term.toUpperCase()} TERM REPORT CARD · {session}
               </h2>
             </div>
 
@@ -223,6 +267,10 @@ function PrintAllResultsContent() {
                 justifyContent: "space-between",
                 marginBottom: "20px",
                 fontSize: "14px",
+                background: "#f8fafc",
+                padding: "15px",
+                borderRadius: "6px",
+                border: "1px solid #e2e8f0",
               }}
             >
               <div>
@@ -258,41 +306,41 @@ function PrintAllResultsContent() {
               }}
             >
               <thead>
-                <tr style={{ background: "#000", color: "#fff" }}>
+                <tr style={{ background: "#1e293b", color: "#fff" }}>
                   <th
                     style={{
-                      border: "1px solid #000",
-                      padding: "8px",
+                      border: "1px solid #cbd5e1",
+                      padding: "10px",
                       textAlign: "left",
                     }}
                   >
                     SUBJECTS
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
                     1ST TEST (10%)
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
                     2ND TEST (10%)
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
                     ASSESSMENT (10%)
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
-                    EXAMINATION (70%)
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
+                    EXAM (70%)
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
                     TOTAL (100%)
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
                     GRADE
                   </th>
-                  <th style={{ border: "1px solid #000", padding: "8px" }}>
+                  <th style={{ border: "1px solid #cbd5e1", padding: "10px" }}>
                     CLASS AVG (%)
                   </th>
                   <th
                     style={{
-                      border: "1px solid #000",
-                      padding: "8px",
+                      border: "1px solid #cbd5e1",
+                      padding: "10px",
                       textAlign: "left",
                     }}
                   >
@@ -301,59 +349,75 @@ function PrintAllResultsContent() {
                 </tr>
               </thead>
               <tbody>
-                {r.subjects?.map((s: any) => (
-                  <tr key={s.subject}>
+                {r.subjects?.map((s: any, i: number) => (
+                  <tr
+                    key={s.subject}
+                    style={{ background: i % 2 === 0 ? "#fff" : "#f8fafc" }}
+                  >
                     <td
                       style={{
-                        border: "1px solid #000",
-                        padding: "8px",
+                        border: "1px solid #cbd5e1",
+                        padding: "10px",
                         textAlign: "left",
                         fontWeight: "bold",
                       }}
                     >
                       {s.subject}
                     </td>
-                    <td style={{ border: "1px solid #000", padding: "8px" }}>
+                    <td
+                      style={{ border: "1px solid #cbd5e1", padding: "10px" }}
+                    >
                       {s.ca1}
                     </td>
-                    <td style={{ border: "1px solid #000", padding: "8px" }}>
+                    <td
+                      style={{ border: "1px solid #cbd5e1", padding: "10px" }}
+                    >
                       {s.ca2}
                     </td>
-                    <td style={{ border: "1px solid #000", padding: "8px" }}>
+                    <td
+                      style={{ border: "1px solid #cbd5e1", padding: "10px" }}
+                    >
                       {s.ca3}
                     </td>
-                    <td style={{ border: "1px solid #000", padding: "8px" }}>
+                    <td
+                      style={{ border: "1px solid #cbd5e1", padding: "10px" }}
+                    >
                       {s.exam}
                     </td>
                     <td
                       style={{
-                        border: "1px solid #000",
-                        padding: "8px",
+                        border: "1px solid #cbd5e1",
+                        padding: "10px",
                         fontWeight: "bold",
+                        color: "#0f172a",
                       }}
                     >
                       {s.total}
                     </td>
                     <td
                       style={{
-                        border: "1px solid #000",
-                        padding: "8px",
+                        border: "1px solid #cbd5e1",
+                        padding: "10px",
                         fontWeight: "bold",
+                        color: s.grade === "F" ? "red" : "inherit",
                       }}
                     >
                       {s.grade}
                     </td>
-                    <td style={{ border: "1px solid #000", padding: "8px" }}>
+                    <td
+                      style={{ border: "1px solid #cbd5e1", padding: "10px" }}
+                    >
                       {getClassAverage(s.subject)}
                     </td>
                     <td
                       style={{
-                        border: "1px solid #000",
-                        padding: "8px",
+                        border: "1px solid #cbd5e1",
+                        padding: "10px",
                         textAlign: "left",
+                        fontSize: "11px",
                       }}
                     >
-                      {getRemark(s.grade, s.teacherRemark)}
+                      {getRemark(s.grade)}
                     </td>
                   </tr>
                 ))}
@@ -377,9 +441,10 @@ function PrintAllResultsContent() {
                 justifyContent: "space-between",
                 marginTop: "20px",
                 padding: "15px",
-                border: "2px solid #000",
+                border: "2px solid #1e293b",
+                borderRadius: "6px",
                 fontSize: "14px",
-                background: "#f4f4f4",
+                background: "#f1f5f9",
               }}
             >
               <div>
@@ -389,7 +454,7 @@ function PrintAllResultsContent() {
                 <b>Student Average:</b> {r.average || 0}%
               </div>
               <div>
-                <b>Grade:</b>{" "}
+                <b>Overall Grade:</b>{" "}
                 {(r.average || 0) >= 70
                   ? "A"
                   : (r.average || 0) >= 60
@@ -402,29 +467,135 @@ function PrintAllResultsContent() {
               </div>
             </div>
 
-            {/* Remarks */}
+            {/* Automated Remarks & Handwriting Signatures */}
             <div
               style={{
-                marginTop: "20px",
-                fontSize: "12px",
+                marginTop: "30px",
                 display: "flex",
-                flexDirection: "column",
-                gap: "10px",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                borderTop: "1px dashed #cbd5e1",
+                paddingTop: "20px",
               }}
             >
-              <div
-                style={{ borderBottom: "1px solid #000", paddingBottom: "5px" }}
-              >
-                <b>Class Teacher's Remark:</b>{" "}
-                {r.classTeacherRemark ||
-                  "__________________________________________________"}
+              {/* Teacher Remark */}
+              <div style={{ width: "45%" }}>
+                <p
+                  style={{
+                    margin: "0 0 5px 0",
+                    fontSize: "12px",
+                    fontWeight: "bold",
+                    color: "#475569",
+                  }}
+                >
+                  Class Teacher's Remark:
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "22px",
+                    fontFamily: teacherFont,
+                    color: "#1e3a8a",
+                    lineHeight: "1.2",
+                  }}
+                >
+                  {getRemark(
+                    (r.average || 0) >= 70
+                      ? "A"
+                      : (r.average || 0) >= 60
+                        ? "B"
+                        : (r.average || 0) >= 50
+                          ? "C"
+                          : (r.average || 0) >= 40
+                            ? "D"
+                            : "F",
+                  )}
+                </p>
+                <div
+                  style={{
+                    borderBottom: "1px solid #000",
+                    width: "80%",
+                    marginTop: "20px",
+                  }}
+                ></div>
+                <p
+                  style={{
+                    margin: "5px 0 0 0",
+                    fontSize: "11px",
+                    color: "#64748b",
+                  }}
+                >
+                  Teacher's Signature
+                </p>
               </div>
+
+              {/* Headmaster Remark & Stamp */}
               <div
-                style={{ borderBottom: "1px solid #000", paddingBottom: "5px" }}
+                style={{
+                  width: "45%",
+                  display: "flex",
+                  alignItems: "flex-end",
+                  gap: "15px",
+                }}
               >
-                <b>Headmaster's Remark:</b>{" "}
-                {r.headmasterRemark ||
-                  "__________________________________________________"}
+                <div style={{ flex: 1 }}>
+                  <p
+                    style={{
+                      margin: "0 0 5px 0",
+                      fontSize: "12px",
+                      fontWeight: "bold",
+                      color: "#475569",
+                    }}
+                  >
+                    Headmaster's Remark:
+                  </p>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: "22px",
+                      fontFamily: "'Shadows Into Light', cursive",
+                      color: "#991b1b",
+                      lineHeight: "1.2",
+                    }}
+                  >
+                    Promoted to next class.
+                  </p>
+                  <div
+                    style={{
+                      borderBottom: "1px solid #000",
+                      width: "100%",
+                      marginTop: "20px",
+                    }}
+                  ></div>
+                  <p
+                    style={{
+                      margin: "5px 0 0 0",
+                      fontSize: "11px",
+                      color: "#64748b",
+                    }}
+                  >
+                    Headmaster's Signature
+                  </p>
+                </div>
+
+                {/* Dotted Stamp Area */}
+                <div
+                  style={{
+                    width: "70px",
+                    height: "70px",
+                    borderRadius: "50%",
+                    border: "2px dashed #cbd5e1",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    textAlign: "center",
+                    fontSize: "9px",
+                    color: "#94a3b8",
+                    transform: "rotate(-15deg)",
+                  }}
+                >
+                  SCHOOL STAMP
+                </div>
               </div>
             </div>
           </div>

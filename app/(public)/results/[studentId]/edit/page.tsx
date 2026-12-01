@@ -3,7 +3,8 @@ import { useEffect, useState, Suspense } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 
 const API =
-  process.env.NEXT_PUBLIC_API_URL || "https://apex-app-backend-server.onrender.com";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://apex-app-backend-server.onrender.com";
 
 const SUBJECTS = [
   "English Studies",
@@ -89,7 +90,7 @@ function EditResultContent() {
       });
       if (!res.ok) throw new Error("Failed to save");
 
-      alert("Result saved successfully!");
+      alert("Result saved successfully and positions recalculated!");
       router.push("/results");
       router.refresh();
     } catch (err) {
@@ -129,11 +130,22 @@ function EditResultContent() {
           background: "#0f172a",
           padding: "30px",
           borderRadius: "12px",
+          boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
         }}
       >
-        <h1 style={{ marginBottom: "20px", fontSize: "24px" }}>Edit Results</h1>
-        <p style={{ color: "#94a3b8", marginBottom: "30px" }}>
-          Class: {className} | Term: {term} | Session: {session}
+        <h1 style={{ marginBottom: "10px", fontSize: "24px" }}>Edit Results</h1>
+        <p
+          style={{
+            color: "#94a3b8",
+            marginBottom: "30px",
+            background: "#1e293b",
+            display: "inline-block",
+            padding: "4px 12px",
+            borderRadius: "20px",
+            fontSize: "13px",
+          }}
+        >
+          {className} | {term} Term | {session}
         </p>
 
         <table
@@ -146,36 +158,47 @@ function EditResultContent() {
           <thead>
             <tr
               style={{
-                borderBottom: "1px solid #334155",
+                borderBottom: "2px solid #334155",
                 color: "#94a3b8",
                 textAlign: "left",
               }}
             >
-              <th style={{ padding: "10px" }}>Subject</th>
-              <th style={{ padding: "10px", width: "80px" }}>CA1 (10)</th>
-              <th style={{ padding: "10px", width: "80px" }}>CA2 (10)</th>
-              <th style={{ padding: "10px", width: "80px" }}>CA3 (10)</th>
-              <th style={{ padding: "10px", width: "80px" }}>Exam (70)</th>
+              <th style={{ padding: "12px 10px" }}>Subject</th>
+              <th style={{ padding: "12px 10px", width: "80px" }}>CA1 (10)</th>
+              <th style={{ padding: "12px 10px", width: "80px" }}>CA2 (10)</th>
+              <th style={{ padding: "12px 10px", width: "80px" }}>CA3 (10)</th>
+              <th style={{ padding: "12px 10px", width: "80px" }}>Exam (70)</th>
             </tr>
           </thead>
           <tbody>
             {SUBJECTS.map((sub) => (
-              <tr key={sub} style={{ borderBottom: "1px solid #1e293b" }}>
-                <td style={{ padding: "10px", fontWeight: 600 }}>{sub}</td>
+              <tr
+                key={sub}
+                style={{
+                  borderBottom: "1px solid #1e293b",
+                  transition: "background 0.2s",
+                }}
+              >
+                <td
+                  style={{ padding: "10px", fontWeight: 600, color: "#e2e8f0" }}
+                >
+                  {sub}
+                </td>
                 {["ca1", "ca2", "ca3", "exam"].map((field) => (
-                  <td key={field} style={{ padding: "5px" }}>
+                  <td key={field} style={{ padding: "5px 10px" }}>
                     <input
                       type="number"
                       value={scores[sub]?.[field] || ""}
                       onChange={(e) => handleChange(sub, field, e.target.value)}
                       style={{
                         width: "100%",
-                        padding: "8px",
+                        padding: "10px",
                         borderRadius: "6px",
                         background: "#020617",
                         border: "1px solid #334155",
                         color: "#fff",
                         textAlign: "center",
+                        outline: "none",
                       }}
                     />
                   </td>
@@ -190,13 +213,14 @@ function EditResultContent() {
             onClick={() => router.back()}
             style={{
               flex: 1,
-              padding: "12px",
+              padding: "14px",
               background: "#334155",
               color: "#fff",
               border: "none",
               borderRadius: "8px",
               cursor: "pointer",
               fontWeight: "bold",
+              fontSize: "15px",
             }}
           >
             Cancel
@@ -206,13 +230,14 @@ function EditResultContent() {
             disabled={saving}
             style={{
               flex: 2,
-              padding: "12px",
+              padding: "14px",
               background: "#10b981",
               color: "#fff",
               border: "none",
               borderRadius: "8px",
               cursor: "pointer",
               fontWeight: "bold",
+              fontSize: "15px",
             }}
           >
             {saving ? "Saving..." : "Save & Recalculate Positions"}
