@@ -6,7 +6,8 @@ const API =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://apex-app-backend-server.onrender.com";
 
-const SUBJECTS = [
+// 15 Subjects for Primary
+const PRIMARY_SUBJECTS = [
   "English Studies",
   "Mathematics",
   "Basic Science",
@@ -24,6 +25,32 @@ const SUBJECTS = [
   "Handwriting",
 ];
 
+// 10 Subjects for Nursery 2 (Based on Teacher's List)
+const NURSERY_2_SUBJECTS = [
+  "English",
+  "Maths",
+  "Computer",
+  "Basic Science",
+  "Phonics",
+  "Rhymes",
+  "P.H.E",
+  "CCA",
+  "Social habits",
+  "Dictation",
+];
+
+// 8 Subjects for Nursery 1 & Pre-Nursery
+const NURSERY_1_SUBJECTS = [
+  "English",
+  "Maths",
+  "Computer",
+  "Basic Science",
+  "Phonics",
+  "P.H.E",
+  "CCA",
+  "Social habits",
+];
+
 function EditResultContent() {
   const { studentId } = useParams();
   const searchParams = useSearchParams();
@@ -37,6 +64,15 @@ function EditResultContent() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // --- SMART SUBJECT SELECTION ---
+  let activeSubjects = PRIMARY_SUBJECTS; // Default
+
+  if (className === "Nursery 2") {
+    activeSubjects = NURSERY_2_SUBJECTS;
+  } else if (className === "Nursery 1" || className === "Pre-Nursery") {
+    activeSubjects = NURSERY_1_SUBJECTS;
+  }
+
   useEffect(() => {
     fetch(
       `${API}/api/app/public-papers/results/student/${studentId}?term=${term}&session=${session}`,
@@ -44,7 +80,7 @@ function EditResultContent() {
       .then((res) => res.json())
       .then((data) => {
         const initialScores: Record<string, any> = {};
-        SUBJECTS.forEach((sub) => {
+        activeSubjects.forEach((sub) => {
           const existing = data.subjects?.find((s: any) => s.subject === sub);
           initialScores[sub] = {
             ca1: existing?.ca1 || "",
@@ -56,7 +92,7 @@ function EditResultContent() {
         setScores(initialScores);
       })
       .finally(() => setLoading(false));
-  }, [studentId, term, session]);
+  }, [studentId, term, session, className]);
 
   const handleChange = (subject: string, field: string, value: string) => {
     const num = parseInt(value) || 0;
@@ -68,13 +104,16 @@ function EditResultContent() {
 
   const handleSave = async () => {
     setSaving(true);
-    const subjectsArray = SUBJECTS.map((sub) => ({
-      subject: sub,
-      ca1: scores[sub]?.ca1 || 0,
-      ca2: scores[sub]?.ca2 || 0,
-      ca3: scores[sub]?.ca3 || 0,
-      exam: scores[sub]?.exam || 0,
-    })).filter((s) => s.ca1 > 0 || s.ca2 > 0 || s.ca3 > 0 || s.exam > 0);
+    // Only map and filter through the active subjects for THIS class
+    const subjectsArray = activeSubjects
+      .map((sub) => ({
+        subject: sub,
+        ca1: scores[sub]?.ca1 || 0,
+        ca2: scores[sub]?.ca2 || 0,
+        ca3: scores[sub]?.ca3 || 0,
+        exam: scores[sub]?.exam || 0,
+      }))
+      .filter((s) => s.ca1 > 0 || s.ca2 > 0 || s.ca3 > 0 || s.exam > 0);
 
     try {
       const res = await fetch(`${API}/api/app/public-papers/results/update`, {
@@ -171,7 +210,7 @@ function EditResultContent() {
             </tr>
           </thead>
           <tbody>
-            {SUBJECTS.map((sub) => (
+            {activeSubjects.map((sub) => (
               <tr
                 key={sub}
                 style={{
