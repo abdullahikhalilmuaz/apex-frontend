@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import type { CSSProperties } from "react";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+const API =
+  process.env.NEXT_PUBLIC_API_URL || "https://apex-global-academy.onrender.com";
 
 function parseInstructions(raw: string) {
   const text = (raw || "").trim();
@@ -46,11 +47,11 @@ function essayLines(text: string): number {
 }
 
 export default function PrintAllSubjects() {
-  // FIXED: Typed params to match your [code]/[examId] folder structure 
+  // FIXED: Typed params to match your [code]/[examId] folder structure
   // to prevent TypeScript build errors.
   const params = useParams<{ code: string; examId: string }>();
-  
-  // Note: If you need to fetch exams for a specific class, you might need to 
+
+  // Note: If you need to fetch exams for a specific class, you might need to
   // pass the class name in the URL instead, but I kept your original logic.
   const className = decodeURIComponent(params.code || "");
 
@@ -100,8 +101,9 @@ export default function PrintAllSubjects() {
   return (
     <>
       {/* FIXED: Replaced <style jsx global> with standard HTML style tag to satisfy Turbopack */}
-      <style dangerouslySetInnerHTML={{
-        __html: `
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
           @media print {
             html, body {
               margin: 0 !important;
@@ -153,8 +155,9 @@ export default function PrintAllSubjects() {
               break-after: page;
             }
           }
-        `
-      }} />
+        `,
+        }}
+      />
 
       {/* The dark background only shows on screen, not when printing */}
       <div
