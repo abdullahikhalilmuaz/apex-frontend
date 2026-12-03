@@ -154,136 +154,223 @@ function EditResultContent() {
     );
 
   return (
-    <div
-      style={{
-        background: "#020617",
-        minHeight: "100vh",
-        padding: "24px",
-        color: "#fff",
-      }}
-    >
+    <>
+      <style jsx global>{`
+        /* Hide number input up/down arrows on all browsers */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+          -webkit-appearance: none;
+          margin: 0;
+        }
+        input[type="number"] {
+          -moz-appearance: textfield;
+          appearance: textfield;
+        }
+        /* Nice scroll for the table on phone */
+        .edit-table-scroll {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+        .edit-table-scroll::-webkit-scrollbar {
+          height: 6px;
+        }
+        .edit-table-scroll::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.25);
+          border-radius: 999px;
+        }
+      `}</style>
+
       <div
         style={{
-          maxWidth: "800px",
-          margin: "0 auto",
-          background: "#0f172a",
-          padding: "30px",
-          borderRadius: "12px",
-          boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
+          background: "#020617",
+          minHeight: "100vh",
+          padding: "24px",
+          color: "#fff",
         }}
       >
-        <h1 style={{ marginBottom: "10px", fontSize: "24px" }}>Edit Results</h1>
-        <p
+        <div
           style={{
-            color: "#94a3b8",
-            marginBottom: "30px",
-            background: "#1e293b",
-            display: "inline-block",
-            padding: "4px 12px",
-            borderRadius: "20px",
-            fontSize: "13px",
+            maxWidth: "800px",
+            margin: "0 auto",
+            background: "#0f172a",
+            padding: "30px",
+            borderRadius: "12px",
+            boxShadow: "0 20px 40px rgba(0,0,0,0.5)",
           }}
         >
-          {className} | {term} Term | {session}
-        </p>
+          <h1 style={{ marginBottom: "10px", fontSize: "24px" }}>
+            Edit Results
+          </h1>
+          <p
+            style={{
+              color: "#94a3b8",
+              marginBottom: "30px",
+              background: "#1e293b",
+              display: "inline-block",
+              padding: "4px 12px",
+              borderRadius: "20px",
+              fontSize: "13px",
+            }}
+          >
+            {className} | {term} Term | {session}
+          </p>
 
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            fontSize: "14px",
-          }}
-        >
-          <thead>
-            <tr
+          {/* Scroll wrapper - whole table scrolls together */}
+          <div className="edit-table-scroll">
+            <table
               style={{
-                borderBottom: "2px solid #334155",
-                color: "#94a3b8",
-                textAlign: "left",
+                width: "100%",
+                minWidth: "560px",
+                borderCollapse: "collapse",
+                fontSize: "14px",
               }}
             >
-              <th style={{ padding: "12px 10px" }}>Subject</th>
-              <th style={{ padding: "12px 10px", width: "80px" }}>CA1 (10)</th>
-              <th style={{ padding: "12px 10px", width: "80px" }}>CA2 (10)</th>
-              <th style={{ padding: "12px 10px", width: "80px" }}>CA3 (10)</th>
-              <th style={{ padding: "12px 10px", width: "80px" }}>Exam (70)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {activeSubjects.map((sub) => (
-              <tr
-                key={sub}
-                style={{
-                  borderBottom: "1px solid #1e293b",
-                  transition: "background 0.2s",
-                }}
-              >
-                <td
-                  style={{ padding: "10px", fontWeight: 600, color: "#e2e8f0" }}
+              <thead>
+                <tr
+                  style={{
+                    borderBottom: "2px solid #334155",
+                    color: "#94a3b8",
+                    textAlign: "left",
+                  }}
                 >
-                  {sub}
-                </td>
-                {["ca1", "ca2", "ca3", "exam"].map((field) => (
-                  <td key={field} style={{ padding: "5px 10px" }}>
-                    <input
-                      type="number"
-                      value={scores[sub]?.[field] || ""}
-                      onChange={(e) => handleChange(sub, field, e.target.value)}
+                  <th style={{ padding: "12px 10px" }}>Subject</th>
+                  <th
+                    style={{
+                      padding: "12px 10px",
+                      width: "92px",
+                      minWidth: "92px",
+                    }}
+                  >
+                    CA1 (20)
+                  </th>
+                  <th
+                    style={{
+                      padding: "12px 10px",
+                      width: "92px",
+                      minWidth: "92px",
+                    }}
+                  >
+                    CA2 (20)
+                  </th>
+                  <th
+                    style={{
+                      padding: "12px 10px",
+                      width: "92px",
+                      minWidth: "92px",
+                    }}
+                  >
+                    CA3 (20)
+                  </th>
+                  <th
+                    style={{
+                      padding: "12px 10px",
+                      width: "92px",
+                      minWidth: "92px",
+                    }}
+                  >
+                    Exam (40)
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {activeSubjects.map((sub) => (
+                  <tr
+                    key={sub}
+                    style={{
+                      borderBottom: "1px solid #1e293b",
+                      transition: "background 0.2s",
+                    }}
+                  >
+                    <td
                       style={{
-                        width: "100%",
                         padding: "10px",
-                        borderRadius: "6px",
-                        background: "#020617",
-                        border: "1px solid #334155",
-                        color: "#fff",
-                        textAlign: "center",
-                        outline: "none",
+                        fontWeight: 600,
+                        color: "#e2e8f0",
                       }}
-                    />
-                  </td>
+                    >
+                      {sub}
+                    </td>
+                    {["ca1", "ca2", "ca3", "exam"].map((field) => (
+                      <td key={field} style={{ padding: "6px 6px" }}>
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          value={scores[sub]?.[field] || ""}
+                          onChange={(e) =>
+                            handleChange(sub, field, e.target.value)
+                          }
+                          style={{
+                            width: "100%",
+                            height: "52px",
+                            padding: "12px 8px",
+                            borderRadius: "10px",
+                            background: "#020617",
+                            border: "1px solid #334155",
+                            color: "#fff",
+                            textAlign: "center",
+                            outline: "none",
+                            fontSize: "17px",
+                            fontWeight: 700,
+                          }}
+                        />
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+              </tbody>
+            </table>
+          </div>
+          <p
+            style={{
+              textAlign: "center",
+              color: "#64748b",
+              fontSize: "12px",
+              margin: "10px 0 0 0",
+            }}
+          >
+            ← Scroll sideways to see all scores →
+          </p>
 
-        <div style={{ display: "flex", gap: "10px", marginTop: "30px" }}>
-          <button
-            onClick={() => router.back()}
-            style={{
-              flex: 1,
-              padding: "14px",
-              background: "#334155",
-              color: "#fff",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontWeight: "bold",
-              fontSize: "15px",
-            }}
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            style={{
-              flex: 2,
-              padding: "14px",
-              background: "#10b981",
-              color: "#fff",
-              border: "none",
-              borderRadius: "8px",
-              cursor: "pointer",
-              fontWeight: "bold",
-              fontSize: "15px",
-            }}
-          >
-            {saving ? "Saving..." : "Save & Recalculate Positions"}
-          </button>
+          <div style={{ display: "flex", gap: "10px", marginTop: "30px" }}>
+            <button
+              onClick={() => router.back()}
+              style={{
+                flex: 1,
+                padding: "14px",
+                background: "#334155",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: "bold",
+                fontSize: "15px",
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSave}
+              disabled={saving}
+              style={{
+                flex: 2,
+                padding: "14px",
+                background: "#10b981",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: "bold",
+                fontSize: "15px",
+              }}
+            >
+              {saving ? "Saving..." : "Save & Recalculate Positions"}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
