@@ -92,6 +92,9 @@ export default function PublicBroadsheet() {
         body {
           font-family: "Inter", sans-serif;
         }
+        * {
+          box-sizing: border-box;
+        }
         select option {
           background: #020a2e;
           color: #fff;
@@ -99,6 +102,108 @@ export default function PublicBroadsheet() {
         select:focus {
           border-color: rgba(96, 165, 250, 0.8) !important;
           box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25) !important;
+        }
+
+        /* --- ONE clean horizontal scroll for the WHOLE table --- */
+        .table-scroll {
+          overflow-x: auto;
+          overflow-y: hidden;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: thin;
+          scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+        }
+        .table-scroll::-webkit-scrollbar {
+          height: 8px;
+        }
+        .table-scroll::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.06);
+        }
+        .table-scroll::-webkit-scrollbar-thumb {
+          background: rgba(255, 255, 255, 0.3);
+          border-radius: 999px;
+        }
+        .broadsheet-table {
+          min-width: 720px;
+          width: 100%;
+        }
+        /* NO sticky columns anymore - everything scrolls together */
+
+        /* --- RESPONSIVE: top filters smaller on small screens --- */
+        @media (max-width: 768px) {
+          .page-wrap {
+            padding: 16px 12px !important;
+          }
+          .filter-bar {
+            padding: 14px !important;
+            gap: 10px !important;
+            border-radius: 16px !important;
+            margin-bottom: 16px !important;
+          }
+          .filter-field {
+            min-width: 0 !important;
+            flex: 1 1 calc(50% - 5px) !important;
+          }
+          .filter-field:last-of-type {
+            flex: 1 1 100% !important;
+          }
+          .filter-label {
+            font-size: 10px !important;
+            margin-bottom: 5px !important;
+          }
+          .filter-select {
+            padding: 9px 10px !important;
+            font-size: 13px !important;
+            border-radius: 10px !important;
+          }
+          .filter-actions {
+            flex: 1 1 100% !important;
+            gap: 8px !important;
+          }
+          .filter-btn {
+            flex: 1 !important;
+            height: 38px !important;
+            padding: 8px 10px !important;
+            font-size: 12px !important;
+            justify-content: center !important;
+            border-radius: 10px !important;
+          }
+          .print-area {
+            padding: 16px 12px !important;
+            border-radius: 16px !important;
+          }
+          .broadsheet-title {
+            font-size: 20px !important;
+          }
+          .broadsheet-subtitle {
+            font-size: 13px !important;
+            margin: 6px 0 10px !important;
+          }
+          .broadsheet-pill {
+            font-size: 12px !important;
+            padding: 5px 12px !important;
+          }
+          .broadsheet-head {
+            margin-bottom: 16px !important;
+          }
+        }
+
+        @media (max-width: 420px) {
+          .page-wrap {
+            padding: 12px 10px !important;
+          }
+          .filter-field {
+            flex: 1 1 100% !important;
+          }
+          .filter-btn {
+            font-size: 11px !important;
+            padding: 8px 8px !important;
+          }
+          .broadsheet-title {
+            font-size: 18px !important;
+          }
+          .broadsheet-table {
+            min-width: 640px;
+          }
         }
 
         @media print {
@@ -136,6 +241,16 @@ export default function PublicBroadsheet() {
           .print-area td {
             color: #111827 !important;
           }
+          .print-area .broadsheet-title {
+            -webkit-text-fill-color: #111827 !important;
+            background: none !important;
+          }
+          .table-scroll {
+            overflow: visible !important;
+          }
+          .broadsheet-table {
+            min-width: 0 !important;
+          }
           .no-print {
             display: none !important;
           }
@@ -143,6 +258,7 @@ export default function PublicBroadsheet() {
       `}</style>
 
       <div
+        className="page-wrap"
         style={{
           background:
             "radial-gradient(900px 500px at 10% 0%, rgba(59,130,246,0.35) 0%, transparent 60%), radial-gradient(800px 500px at 90% 10%, rgba(168,85,247,0.28) 0%, transparent 60%), radial-gradient(700px 400px at 50% 100%, rgba(16,185,129,0.18) 0%, transparent 60%), #020617",
@@ -152,10 +268,17 @@ export default function PublicBroadsheet() {
           position: "relative",
         }}
       >
-        <div style={{ maxWidth: "1200px", margin: "0 auto", position: "relative", zIndex: 1 }}>
+        <div
+          style={{
+            maxWidth: "1200px",
+            margin: "0 auto",
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
           {/* HEADER & FILTERS - GLASS */}
           <div
-            className="no-print"
+            className="filter-bar no-print"
             style={{
               background: "rgba(2, 10, 46, 0.55)",
               backdropFilter: "blur(20px) saturate(160%)",
@@ -172,8 +295,12 @@ export default function PublicBroadsheet() {
               border: "1px solid rgba(255,255,255,0.16)",
             }}
           >
-            <div style={{ flex: 1, minWidth: "150px" }}>
+            <div
+              className="filter-field"
+              style={{ flex: 1, minWidth: "150px" }}
+            >
               <label
+                className="filter-label"
                 style={{
                   display: "block",
                   color: "#E2E8F0",
@@ -190,6 +317,7 @@ export default function PublicBroadsheet() {
                 value={className}
                 onChange={(e) => setClassName(e.target.value)}
                 style={S.select}
+                className="filter-select"
               >
                 {CLASSES.map((c) => (
                   <option key={c} value={c}>
@@ -198,8 +326,12 @@ export default function PublicBroadsheet() {
                 ))}
               </select>
             </div>
-            <div style={{ flex: 1, minWidth: "150px" }}>
+            <div
+              className="filter-field"
+              style={{ flex: 1, minWidth: "150px" }}
+            >
               <label
+                className="filter-label"
                 style={{
                   display: "block",
                   color: "#E2E8F0",
@@ -216,6 +348,7 @@ export default function PublicBroadsheet() {
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
                 style={S.select}
+                className="filter-select"
               >
                 {TERMS.map((t) => (
                   <option key={t} value={t}>
@@ -224,8 +357,12 @@ export default function PublicBroadsheet() {
                 ))}
               </select>
             </div>
-            <div style={{ flex: 1, minWidth: "150px" }}>
+            <div
+              className="filter-field"
+              style={{ flex: 1, minWidth: "150px" }}
+            >
               <label
+                className="filter-label"
                 style={{
                   display: "block",
                   color: "#E2E8F0",
@@ -242,6 +379,7 @@ export default function PublicBroadsheet() {
                 value={session}
                 onChange={(e) => setSession(e.target.value)}
                 style={S.select}
+                className="filter-select"
               >
                 {SESSIONS.map((s) => (
                   <option key={s} value={s}>
@@ -251,14 +389,26 @@ export default function PublicBroadsheet() {
               </select>
             </div>
 
-            <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
-              <button onClick={() => window.print()} style={S.printBtn}>
+            <div
+              className="filter-actions"
+              style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}
+            >
+              <button
+                onClick={() => window.print()}
+                style={S.printBtn}
+                className="filter-btn"
+              >
                 🖨 Print Broadsheet
               </button>
               <a
                 href={`/results/print/${encodeURIComponent(className)}?term=${term}&session=${encodeURIComponent(session)}`}
                 target="_blank"
-                style={{ ...S.printBtn, background: "linear-gradient(135deg, #10B981, #059669)", boxShadow: "0 8px 20px rgba(16,185,129,0.35)" }}
+                style={{
+                  ...S.printBtn,
+                  background: "linear-gradient(135deg, #10B981, #059669)",
+                  boxShadow: "0 8px 20px rgba(16,185,129,0.35)",
+                }}
+                className="filter-btn"
               >
                 🖨 Print Report Cards
               </a>
@@ -284,20 +434,24 @@ export default function PublicBroadsheet() {
                 WebkitBackdropFilter: "blur(22px) saturate(150%)",
                 padding: "36px",
                 borderRadius: "24px",
-                overflowX: "auto",
                 boxShadow:
                   "0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22)",
                 border: "1px solid rgba(255,255,255,0.18)",
               }}
             >
-              <div style={{ textAlign: "center", marginBottom: "28px" }}>
+              <div
+                className="broadsheet-head"
+                style={{ textAlign: "center", marginBottom: "28px" }}
+              >
                 <h1
+                  className="broadsheet-title"
                   style={{
                     fontSize: "30px",
                     margin: 0,
                     fontWeight: 800,
                     letterSpacing: "-0.5px",
-                    background: "linear-gradient(90deg, #FFFFFF 20%, #93C5FD 50%, #C4B5FD 80%)",
+                    background:
+                      "linear-gradient(90deg, #FFFFFF 20%, #93C5FD 50%, #C4B5FD 80%)",
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     backgroundClip: "text",
@@ -306,6 +460,7 @@ export default function PublicBroadsheet() {
                   APEX GLOBAL ACADEMY
                 </h1>
                 <h2
+                  className="broadsheet-subtitle"
                   style={{
                     fontSize: "15px",
                     margin: "10px 0 16px",
@@ -316,6 +471,7 @@ export default function PublicBroadsheet() {
                   {term} Term Broadsheet · {session}
                 </h2>
                 <span
+                  className="broadsheet-pill"
                   style={{
                     fontSize: "13px",
                     background: "rgba(255,255,255,0.12)",
@@ -334,14 +490,15 @@ export default function PublicBroadsheet() {
               </div>
 
               <div
+                className="table-scroll"
                 style={{
                   borderRadius: "16px",
                   border: "1px solid rgba(255,255,255,0.16)",
                   background: "rgba(255,255,255,0.04)",
-                  overflow: "hidden",
                 }}
               >
                 <table
+                  className="broadsheet-table"
                   style={{
                     width: "100%",
                     borderCollapse: "collapse",
@@ -350,9 +507,22 @@ export default function PublicBroadsheet() {
                   }}
                 >
                   <thead>
-                    <tr style={{ background: "rgba(255,255,255,0.08)", borderBottom: "1px solid rgba(255,255,255,0.16)" }}>
-                      <th style={{ ...S.th, width: "50px" }}>Pos</th>
-                      <th style={{ ...S.th, textAlign: "left" }}>
+                    <tr
+                      style={{
+                        background: "rgba(255,255,255,0.08)",
+                        borderBottom: "1px solid rgba(255,255,255,0.16)",
+                      }}
+                    >
+                      <th style={{ ...S.th, width: "50px", minWidth: "50px" }}>
+                        Pos
+                      </th>
+                      <th
+                        style={{
+                          ...S.th,
+                          textAlign: "left",
+                          minWidth: "140px",
+                        }}
+                      >
                         Student Name
                       </th>
                       {subjects.map((sub) => (
@@ -363,18 +533,29 @@ export default function PublicBroadsheet() {
                             fontSize: "10px",
                             padding: "14px 6px",
                             verticalAlign: "bottom",
+                            minWidth: "64px",
                           }}
                         >
                           {sub}
                         </th>
                       ))}
                       <th
-                        style={{ ...S.th, color: "#FFFFFF", fontWeight: 700 }}
+                        style={{
+                          ...S.th,
+                          color: "#FFFFFF",
+                          fontWeight: 700,
+                          minWidth: "60px",
+                        }}
                       >
                         Total
                       </th>
                       <th
-                        style={{ ...S.th, color: "#FFFFFF", fontWeight: 700 }}
+                        style={{
+                          ...S.th,
+                          color: "#FFFFFF",
+                          fontWeight: 700,
+                          minWidth: "60px",
+                        }}
                       >
                         Avg
                       </th>
@@ -408,7 +589,7 @@ export default function PublicBroadsheet() {
                                 ? "rgba(255,255,255,0.05)"
                                 : "rgba(255,255,255,0.02)",
                             cursor: "pointer",
-                            transition: "background 0.18s ease, transform 0.18s ease",
+                            transition: "background 0.18s ease",
                           }}
                         >
                           <td
@@ -443,12 +624,20 @@ export default function PublicBroadsheet() {
                             );
                           })}
                           <td
-                            style={{ ...S.td, fontWeight: 800, color: "#FFFFFF" }}
+                            style={{
+                              ...S.td,
+                              fontWeight: 800,
+                              color: "#FFFFFF",
+                            }}
                           >
                             {r.totalScore || 0}
                           </td>
                           <td
-                            style={{ ...S.td, color: "#E2E8F0", fontWeight: 600 }}
+                            style={{
+                              ...S.td,
+                              color: "#E2E8F0",
+                              fontWeight: 600,
+                            }}
                           >
                             {r.average || 0}
                           </td>
@@ -460,9 +649,15 @@ export default function PublicBroadsheet() {
               </div>
               <p
                 className="no-print"
-                style={{ textAlign: "center", color: "rgba(255,255,255,0.55)", fontSize: "12px", marginTop: "16px", marginBottom: 0 }}
+                style={{
+                  textAlign: "center",
+                  color: "rgba(255,255,255,0.55)",
+                  fontSize: "12px",
+                  marginTop: "16px",
+                  marginBottom: 0,
+                }}
               >
-                Click any row to edit that student&apos;s result
+                ← Scroll sideways to see all subjects · Click any row to edit →
               </p>
             </div>
           )}

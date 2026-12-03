@@ -15,13 +15,13 @@ function getOrdinal(n: number | string) {
   return num + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
-// Helper to get remark based on grade
+// Short remarks so the table stays on one line per subject
 function getRemark(grade: string) {
-  if (grade === "A") return "Excellent performance. Keep it up!";
-  if (grade === "B") return "Very good result. You can do better.";
-  if (grade === "C") return "Good effort. Work harder next term.";
-  if (grade === "D") return "Fair result. Needs improvement.";
-  return "Poor performance. Extra attention required.";
+  if (grade === "A") return "Excellent. Keep it up!";
+  if (grade === "B") return "Very good. You can do better.";
+  if (grade === "C") return "Good effort. Work harder.";
+  if (grade === "D") return "Fair. Needs improvement.";
+  return "Poor. Extra attention needed.";
 }
 
 // Helper to assign handwriting fonts based on class
@@ -111,7 +111,7 @@ function PrintAllResultsContent() {
         count++;
       }
     });
-    return count > 0 ? (totalScore / count).toFixed(2) : "0.00";
+    return count > 0 ? (totalScore / count).toFixed(1) : "0.0";
   };
 
   const teacherFont = getTeacherFont(className);
@@ -119,21 +119,22 @@ function PrintAllResultsContent() {
   return (
     <>
       <style jsx global>{`
-        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Indie+Flower&display=swap");
+        @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Caveat:wght@600&family=Dancing+Script:wght@600&family=Indie+Flower&display=swap");
         body {
           font-family: "Inter", sans-serif;
         }
-
         @media print {
           @page {
-            size: portrait;
-            margin: 10mm;
+            size: A4 portrait;
+            margin: 8mm 10mm;
           }
           html,
           body {
             margin: 0 !important;
             padding: 0 !important;
             background: #fff !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
           }
           body * {
             visibility: hidden;
@@ -148,6 +149,7 @@ function PrintAllResultsContent() {
             top: 0;
             width: 100%;
             background: #fff !important;
+            padding: 0 !important;
           }
           .no-print {
             display: none !important;
@@ -159,7 +161,10 @@ function PrintAllResultsContent() {
           .report-card {
             box-shadow: none !important;
             margin: 0 !important;
-            border: 1px solid #e5e7eb !important;
+            border: none !important;
+            border-radius: 0 !important;
+            break-inside: avoid;
+            page-break-inside: avoid;
           }
         }
       `}</style>
@@ -168,7 +173,7 @@ function PrintAllResultsContent() {
         style={{
           background: "#020617",
           minHeight: "100vh",
-          padding: "40px 24px",
+          padding: "20px 12px",
         }}
         className="print-area"
       >
@@ -177,23 +182,22 @@ function PrintAllResultsContent() {
           style={{
             display: "flex",
             justifyContent: "space-between",
-            marginBottom: "24px",
-            maxWidth: "900px",
-            margin: "0 auto 24px auto",
+            gap: "10px",
+            maxWidth: "760px",
+            margin: "0 auto 16px auto",
           }}
         >
           <button
             onClick={() => router.back()}
             style={{
-              background: "#030d3b",
+              background: "#fff",
               color: "#374151",
               border: "1px solid #D1D5DB",
-              padding: "12px 20px",
-              marginTop: "20px",
+              padding: "9px 16px",
               borderRadius: "8px",
               cursor: "pointer",
               fontWeight: 600,
-              boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
+              fontSize: "13px",
             }}
           >
             ← Back
@@ -204,399 +208,494 @@ function PrintAllResultsContent() {
               background: "#111827",
               color: "white",
               border: "none",
-              padding: "12px 24px",
-              // marginTop: "12px 24px",
-              marginTop: "20px",
+              padding: "9px 18px",
               borderRadius: "8px",
               cursor: "pointer",
               fontWeight: 600,
-              boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+              fontSize: "13px",
             }}
           >
             🖨 Print All Report Cards
           </button>
         </div>
 
-        {results.map((r, index) => (
-          <div
-            key={r.studentId._id}
-            className={`report-card ${index !== results.length - 1 ? "page-break" : ""}`}
-            style={{
-              position: "relative",
-              background: "#fff",
-              color: "#111827",
-              padding: "60px",
-              maxWidth: "900px",
-              margin: "0 auto 40px auto",
-              borderRadius: "12px",
-              boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
-              overflow: "hidden",
-            }}
-          >
-            {/* WATERMARK LOGO */}
+        {results.map((r, index) => {
+          const overallGrade =
+            (r.average || 0) >= 70
+              ? "A"
+              : (r.average || 0) >= 60
+                ? "B"
+                : (r.average || 0) >= 50
+                  ? "C"
+                  : (r.average || 0) >= 40
+                    ? "D"
+                    : "F";
+          return (
             <div
+              key={r.studentId._id}
+              className={`report-card ${index !== results.length - 1 ? "page-break" : ""}`}
               style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                opacity: 0.04,
-                zIndex: 0,
-                pointerEvents: "none",
+                position: "relative",
+                background: "#fff",
+                color: "#111827",
+                padding: "22px 26px 18px",
+                maxWidth: "760px",
+                margin: "0 auto 16px auto",
+                borderRadius: "10px",
+                boxShadow: "0 10px 30px rgba(0,0,0,0.08)",
+                overflow: "hidden",
               }}
             >
-              <img
-                src="/iconic.png"
-                alt="watermark"
-                style={{ width: "450px", height: "auto" }}
-              />
-            </div>
-
-            {/* Content wrapper to sit above watermark */}
-            <div style={{ position: "relative", zIndex: 1 }}>
-              {/* Header */}
+              {/* WATERMARK LOGO */}
               <div
                 style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  borderBottom: "2px solid #111827",
-                  paddingBottom: "20px",
-                  marginBottom: "30px",
+                  position: "absolute",
+                  top: "50%",
+                  left: "50%",
+                  transform: "translate(-50%, -50%)",
+                  opacity: 0.04,
+                  zIndex: 0,
+                  pointerEvents: "none",
                 }}
               >
-                <div>
-                  <h1
-                    style={{
-                      fontSize: "28px",
-                      margin: "0 0 5px 0",
-                      fontWeight: 800,
-                      letterSpacing: "-0.5px",
-                    }}
-                  >
-                    APEX GLOBAL ACADEMY
-                  </h1>
-                  <p
-                    style={{
-                      margin: "0",
-                      fontSize: "13px",
-                      color: "#6B7280",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Barhim, Mani Road, Katsina | +234 806 536 8767
-                  </p>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <h2
-                    style={{
-                      fontSize: "18px",
-                      margin: "0 0 5px 0",
-                      fontWeight: 700,
-                    }}
-                  >
-                    {term} TERM REPORT
-                  </h2>
-                  <p
-                    style={{
-                      margin: "0",
-                      fontSize: "13px",
-                      color: "#6B7280",
-                      fontWeight: 500,
-                    }}
-                  >
-                    Session: {session}
-                  </p>
-                </div>
+                <img
+                  src="/iconic.png"
+                  alt="watermark"
+                  style={{ width: "340px", height: "auto" }}
+                />
               </div>
 
-              {/* Student Info */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginBottom: "30px",
-                  fontSize: "14px",
-                }}
-              >
-                <div>
-                  <p style={{ margin: "0 0 6px 0", color: "#6B7280" }}>
-                    <b>Student Name:</b>{" "}
-                    <span style={{ color: "#111827", fontWeight: 600 }}>
-                      {r.studentId?.firstName} {r.studentId?.middleName}{" "}
-                      {r.studentId?.lastName}
-                    </span>
-                  </p>
-                  <p style={{ margin: "0", color: "#6B7280" }}>
-                    <b>Class:</b>{" "}
-                    <span style={{ color: "#111827", fontWeight: 600 }}>
-                      {className}
-                    </span>
-                  </p>
-                </div>
-                <div style={{ textAlign: "right" }}>
-                  <p style={{ margin: "0 0 6px 0", color: "#6B7280" }}>
-                    <b>Position:</b>{" "}
-                    <span style={{ color: "#111827", fontWeight: 700 }}>
-                      {getOrdinal(r.position)} out of{" "}
-                      {r.outOf || results.length}
-                    </span>
-                  </p>
-                  <p style={{ margin: "0", color: "#6B7280" }}>
-                    <b>Overall Grade:</b>{" "}
-                    <span style={{ color: "#111827", fontWeight: 700 }}>
-                      {(r.average || 0) >= 70
-                        ? "A"
-                        : (r.average || 0) >= 60
-                          ? "B"
-                          : (r.average || 0) >= 50
-                            ? "C"
-                            : (r.average || 0) >= 40
-                              ? "D"
-                              : "F"}
-                    </span>
-                  </p>
-                </div>
-              </div>
-
-              {/* Scores Table */}
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: "13px",
-                  textAlign: "center",
-                  border: "1px solid #E5E7EB",
-                  borderRadius: "8px",
-                  overflow: "hidden",
-                }}
-              >
-                <thead>
-                  <tr
-                    style={{
-                      background: "#F9FAFB",
-                      color: "#374151",
-                      borderBottom: "1px solid #E5E7EB",
-                    }}
-                  >
-                    <th
+              <div style={{ position: "relative", zIndex: 1 }}>
+                {/* Header - compact, one row */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-start",
+                    borderBottom: "2px solid #111827",
+                    paddingBottom: "8px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <div>
+                    <h1
                       style={{
-                        padding: "12px",
-                        textAlign: "left",
-                        fontWeight: 600,
+                        fontSize: "20px",
+                        margin: "0 0 2px 0",
+                        fontWeight: 800,
+                        letterSpacing: "-0.3px",
+                        lineHeight: 1.1,
                       }}
                     >
-                      SUBJECTS
-                    </th>
-                    <th style={{ padding: "12px", fontWeight: 600 }}>
-                      1ST TEST (10%)
-                    </th>
-                    <th style={{ padding: "12px", fontWeight: 600 }}>
-                      2ND TEST (10%)
-                    </th>
-                    <th style={{ padding: "12px", fontWeight: 600 }}>
-                      ASSESS. (10%)
-                    </th>
-                    <th style={{ padding: "12px", fontWeight: 600 }}>
-                      EXAM (70%)
-                    </th>
-                    <th
+                      APEX GLOBAL ACADEMY
+                    </h1>
+                    <p
                       style={{
-                        padding: "12px",
-                        fontWeight: 600,
-                        background: "#F3F4F6",
+                        margin: "0",
+                        fontSize: "10px",
+                        color: "#6B7280",
+                        fontWeight: 500,
                       }}
                     >
-                      TOTAL
-                    </th>
-                    <th style={{ padding: "12px", fontWeight: 600 }}>GRADE</th>
-                    <th style={{ padding: "12px", fontWeight: 600 }}>
-                      CLASS AVG
-                    </th>
-                    <th
-                      style={{
-                        padding: "12px",
-                        textAlign: "left",
-                        fontWeight: 600,
-                      }}
-                    >
-                      REMARK
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {r.subjects?.map((s: any, i: number) => (
-                    <tr
-                      key={s.subject}
-                      style={{
-                        borderBottom:
-                          i === r.subjects.length - 1
-                            ? "none"
-                            : "1px solid #E5E7EB",
-                      }}
-                    >
-                      <td
-                        style={{
-                          padding: "12px",
-                          textAlign: "left",
-                          fontWeight: 600,
-                          color: "#111827",
-                        }}
-                      >
-                        {s.subject}
-                      </td>
-                      <td style={{ padding: "12px", color: "#4B5563" }}>
-                        {s.ca1}
-                      </td>
-                      <td style={{ padding: "12px", color: "#4B5563" }}>
-                        {s.ca2}
-                      </td>
-                      <td style={{ padding: "12px", color: "#4B5563" }}>
-                        {s.ca3}
-                      </td>
-                      <td style={{ padding: "12px", color: "#4B5563" }}>
-                        {s.exam}
-                      </td>
-                      <td
-                        style={{
-                          padding: "12px",
-                          fontWeight: 700,
-                          color: "#111827",
-                          background: "#F9FAFB",
-                        }}
-                      >
-                        {s.total}
-                      </td>
-                      <td
-                        style={{
-                          padding: "12px",
-                          fontWeight: 700,
-                          color: s.grade === "F" ? "#EF4444" : "#111827",
-                        }}
-                      >
-                        {s.grade}
-                      </td>
-                      <td style={{ padding: "12px", color: "#6B7280" }}>
-                        {getClassAverage(s.subject)}
-                      </td>
-                      <td
-                        style={{
-                          padding: "12px",
-                          textAlign: "left",
-                          fontSize: "11px",
-                          color: "#4B5563",
-                        }}
-                      >
-                        {getRemark(s.grade)}
-                      </td>
-                    </tr>
-                  ))}
-                  {(!r.subjects || r.subjects.length === 0) && (
-                    <tr>
-                      <td
-                        colSpan={9}
-                        style={{
-                          padding: "24px",
-                          textAlign: "center",
-                          color: "#6B7280",
-                        }}
-                      >
-                        No results recorded for this student yet.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-
-              {/* Summary Footer */}
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  marginTop: "24px",
-                  padding: "16px 24px",
-                  background: "#F9FAFB",
-                  borderRadius: "8px",
-                  border: "1px solid #E5E7EB",
-                }}
-              >
-                <div style={{ fontSize: "14px", color: "#6B7280" }}>
-                  <b>Total Score:</b>{" "}
-                  <span style={{ color: "#111827", fontWeight: 700 }}>
-                    {r.totalScore || 0}
-                  </span>
-                </div>
-                <div style={{ fontSize: "14px", color: "#6B7280" }}>
-                  <b>Student Average:</b>{" "}
-                  <span style={{ color: "#111827", fontWeight: 700 }}>
-                    {r.average || 0}%
-                  </span>
-                </div>
-              </div>
-
-              {/* Teacher Remark Section */}
-              <div
-                style={{
-                  marginTop: "40px",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "flex-end",
-                }}
-              >
-                <div style={{ width: "100%" }}>
-                  <p
-                    style={{
-                      margin: "0 0 8px 0",
-                      fontSize: "13px",
-                      fontWeight: 600,
-                      color: "#374151",
-                    }}
-                  >
-                    Class Teacher's Remark:
-                  </p>
-                  <p
-                    style={{
-                      margin: 0,
-                      fontSize: "22px",
-                      fontFamily: teacherFont,
-                      color: "#111827",
-                      lineHeight: "1.2",
-                    }}
-                  >
-                    {getRemark(
-                      (r.average || 0) >= 70
-                        ? "A"
-                        : (r.average || 0) >= 60
-                          ? "B"
-                          : (r.average || 0) >= 50
-                            ? "C"
-                            : (r.average || 0) >= 40
-                              ? "D"
-                              : "F",
-                    )}
-                  </p>
+                      Barhim, Mani Road, Katsina | +234 806 536 8767
+                    </p>
+                  </div>
                   <div
                     style={{
-                      borderBottom: "1px solid #D1D5DB",
-                      width: "100%",
-                      marginTop: "30px",
-                    }}
-                  ></div>
-                  <p
-                    style={{
-                      margin: "8px 0 0 0",
-                      fontSize: "12px",
-                      color: "#9CA3AF",
-                      fontWeight: 500,
+                      textAlign: "right",
+                      flexShrink: 0,
+                      paddingLeft: "12px",
                     }}
                   >
-                    Teacher's Signature
-                  </p>
+                    <h2
+                      style={{
+                        fontSize: "13px",
+                        margin: "0 0 2px 0",
+                        fontWeight: 700,
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      {term} TERM REPORT
+                    </h2>
+                    <p
+                      style={{
+                        margin: "0",
+                        fontSize: "10px",
+                        color: "#6B7280",
+                        fontWeight: 500,
+                      }}
+                    >
+                      Session: {session}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Student Info - compact 2-col grid, no big gaps */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: "12px",
+                    marginBottom: "10px",
+                    fontSize: "11px",
+                    lineHeight: 1.45,
+                  }}
+                >
+                  <div>
+                    <p style={{ margin: "0", color: "#6B7280" }}>
+                      <b style={{ color: "#111827" }}>Student Name:</b>{" "}
+                      <span style={{ color: "#111827", fontWeight: 700 }}>
+                        {r.studentId?.firstName} {r.studentId?.middleName}{" "}
+                        {r.studentId?.lastName}
+                      </span>
+                    </p>
+                    <p style={{ margin: "0", color: "#6B7280" }}>
+                      <b style={{ color: "#111827" }}>Class:</b>{" "}
+                      <span style={{ color: "#111827", fontWeight: 600 }}>
+                        {className}
+                      </span>
+                    </p>
+                  </div>
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <p style={{ margin: "0", color: "#6B7280" }}>
+                      <b style={{ color: "#111827" }}>Position:</b>{" "}
+                      <span style={{ color: "#111827", fontWeight: 700 }}>
+                        {getOrdinal(r.position)} out of{" "}
+                        {r.outOf || results.length}
+                      </span>
+                    </p>
+                    <p style={{ margin: "0", color: "#6B7280" }}>
+                      <b style={{ color: "#111827" }}>Overall Grade:</b>{" "}
+                      <span style={{ color: "#111827", fontWeight: 700 }}>
+                        {overallGrade}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                {/* Scores Table - tight, fits on page */}
+                <table
+                  style={{
+                    width: "100%",
+                    borderCollapse: "collapse",
+                    fontSize: "10.5px",
+                    textAlign: "center",
+                    border: "1px solid #D1D5DB",
+                  }}
+                >
+                  <thead>
+                    <tr
+                      style={{
+                        background: "#111827",
+                        color: "#fff",
+                      }}
+                    >
+                      <th
+                        style={{
+                          padding: "6px 6px",
+                          textAlign: "left",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                          letterSpacing: "0.3px",
+                        }}
+                      >
+                        SUBJECTS
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        1ST TEST
+                        <br />
+                        <span style={{ fontWeight: 400, opacity: 0.8 }}>
+                          (10%)
+                        </span>
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        2ND TEST
+                        <br />
+                        <span style={{ fontWeight: 400, opacity: 0.8 }}>
+                          (10%)
+                        </span>
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        ASSESS.
+                        <br />
+                        <span style={{ fontWeight: 400, opacity: 0.8 }}>
+                          (10%)
+                        </span>
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        EXAM
+                        <br />
+                        <span style={{ fontWeight: 400, opacity: 0.8 }}>
+                          (70%)
+                        </span>
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                          background: "#1F2937",
+                        }}
+                      >
+                        TOTAL
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        GRADE
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 4px",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        CLASS
+                        <br />
+                        AVG
+                      </th>
+                      <th
+                        style={{
+                          padding: "6px 6px",
+                          textAlign: "left",
+                          fontWeight: 700,
+                          fontSize: "9.5px",
+                        }}
+                      >
+                        REMARK
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {r.subjects?.map((s: any, i: number) => (
+                      <tr
+                        key={s.subject}
+                        style={{
+                          borderBottom: "1px solid #E5E7EB",
+                          background: i % 2 === 0 ? "#fff" : "#F9FAFB",
+                        }}
+                      >
+                        <td
+                          style={{
+                            padding: "5px 6px",
+                            textAlign: "left",
+                            fontWeight: 600,
+                            color: "#111827",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {s.subject}
+                        </td>
+                        <td style={{ padding: "5px 4px", color: "#4B5563" }}>
+                          {s.ca1}
+                        </td>
+                        <td style={{ padding: "5px 4px", color: "#4B5563" }}>
+                          {s.ca2}
+                        </td>
+                        <td style={{ padding: "5px 4px", color: "#4B5563" }}>
+                          {s.ca3}
+                        </td>
+                        <td style={{ padding: "5px 4px", color: "#4B5563" }}>
+                          {s.exam}
+                        </td>
+                        <td
+                          style={{
+                            padding: "5px 4px",
+                            fontWeight: 800,
+                            color: "#111827",
+                            background: "#F3F4F6",
+                          }}
+                        >
+                          {s.total}
+                        </td>
+                        <td
+                          style={{
+                            padding: "5px 4px",
+                            fontWeight: 800,
+                            color:
+                              s.grade === "F"
+                                ? "#DC2626"
+                                : s.grade === "A"
+                                  ? "#059669"
+                                  : "#111827",
+                          }}
+                        >
+                          {s.grade}
+                        </td>
+                        <td style={{ padding: "5px 4px", color: "#6B7280" }}>
+                          {getClassAverage(s.subject)}
+                        </td>
+                        <td
+                          style={{
+                            padding: "5px 6px",
+                            textAlign: "left",
+                            fontSize: "9.5px",
+                            color: "#4B5563",
+                            lineHeight: 1.25,
+                          }}
+                        >
+                          {getRemark(s.grade)}
+                        </td>
+                      </tr>
+                    ))}
+                    {(!r.subjects || r.subjects.length === 0) && (
+                      <tr>
+                        <td
+                          colSpan={9}
+                          style={{
+                            padding: "16px",
+                            textAlign: "center",
+                            color: "#6B7280",
+                          }}
+                        >
+                          No results recorded for this student yet.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+
+                {/* Summary Footer - single tight bar */}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginTop: "10px",
+                    padding: "7px 12px",
+                    background: "#F9FAFB",
+                    border: "1px solid #E5E7EB",
+                    borderRadius: "6px",
+                    fontSize: "11px",
+                    color: "#374151",
+                  }}
+                >
+                  <span>
+                    Total Score:{" "}
+                    <b style={{ color: "#111827" }}>{r.totalScore || 0}</b>
+                  </span>
+                  <span>
+                    Student Average:{" "}
+                    <b style={{ color: "#111827" }}>{r.average || 0}%</b>
+                  </span>
+                  <span>
+                    Position:{" "}
+                    <b style={{ color: "#111827" }}>
+                      {getOrdinal(r.position)} / {r.outOf || results.length}
+                    </b>
+                  </span>
+                </div>
+
+                {/* Teacher Remark - compact */}
+                <div
+                  style={{
+                    marginTop: "14px",
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "flex-end",
+                    gap: "20px",
+                  }}
+                >
+                  <div style={{ flex: 1 }}>
+                    <p
+                      style={{
+                        margin: "0 0 3px 0",
+                        fontSize: "10px",
+                        fontWeight: 700,
+                        color: "#374151",
+                        textTransform: "uppercase",
+                        letterSpacing: "0.4px",
+                      }}
+                    >
+                      Class Teacher&apos;s Remark:
+                    </p>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "19px",
+                        fontFamily: teacherFont,
+                        color: "#111827",
+                        lineHeight: "1.15",
+                      }}
+                    >
+                      {getRemark(overallGrade)}
+                    </p>
+                    <div
+                      style={{
+                        borderBottom: "1px solid #111827",
+                        width: "100%",
+                        marginTop: "18px",
+                      }}
+                    ></div>
+                    <p
+                      style={{
+                        margin: "4px 0 0 0",
+                        fontSize: "9px",
+                        color: "#9CA3AF",
+                        fontWeight: 500,
+                      }}
+                    >
+                      Teacher&apos;s Signature
+                    </p>
+                  </div>
+                  <div
+                    style={{
+                      textAlign: "right",
+                      flexShrink: 0,
+                      width: "130px",
+                    }}
+                  >
+                    <div
+                      style={{
+                        borderBottom: "1px solid #111827",
+                        width: "100%",
+                        marginTop: "38px",
+                      }}
+                    ></div>
+                    <p
+                      style={{
+                        margin: "4px 0 0 0",
+                        fontSize: "9px",
+                        color: "#9CA3AF",
+                        fontWeight: 500,
+                      }}
+                    >
+                      Head Teacher&apos;s Signature
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </>
   );
