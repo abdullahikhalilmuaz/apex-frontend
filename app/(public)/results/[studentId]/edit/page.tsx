@@ -6,7 +6,6 @@ const API =
   process.env.NEXT_PUBLIC_API_URL ||
   "https://apex-app-backend-server.onrender.com";
 
-// 15 Subjects for Primary
 const PRIMARY_SUBJECTS = [
   "English Studies",
   "Mathematics",
@@ -24,8 +23,6 @@ const PRIMARY_SUBJECTS = [
   "Quantitative Reasoning",
   "Handwriting",
 ];
-
-// 10 Subjects for Nursery 2 (Based on Teacher's List)
 const NURSERY_2_SUBJECTS = [
   "English",
   "Maths",
@@ -38,8 +35,6 @@ const NURSERY_2_SUBJECTS = [
   "Social habits",
   "Dictation",
 ];
-
-// 8 Subjects for Nursery 1 & Pre-Nursery
 const NURSERY_1_SUBJECTS = [
   "English",
   "Maths",
@@ -61,17 +56,15 @@ function EditResultContent() {
   const className = searchParams.get("class") || "Primary 1";
 
   const [scores, setScores] = useState<Record<string, any>>({});
+  const [timesPresent, setTimesPresent] = useState<string | number>("");
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // --- SMART SUBJECT SELECTION ---
-  let activeSubjects = PRIMARY_SUBJECTS; // Default
-
-  if (className === "Nursery 2") {
-    activeSubjects = NURSERY_2_SUBJECTS;
-  } else if (className === "Nursery 1" || className === "Pre-Nursery") {
+  let activeSubjects = PRIMARY_SUBJECTS;
+  if (className === "Nursery 2") activeSubjects = NURSERY_2_SUBJECTS;
+  else if (className === "Nursery 1" || className === "Pre-Nursery")
     activeSubjects = NURSERY_1_SUBJECTS;
-  }
 
   useEffect(() => {
     fetch(
@@ -90,6 +83,10 @@ function EditResultContent() {
           };
         });
         setScores(initialScores);
+
+        if (data.attendanceSummary) {
+          setTimesPresent(data.attendanceSummary.present || "");
+        }
       })
       .finally(() => setLoading(false));
   }, [studentId, term, session, className]);
@@ -104,7 +101,6 @@ function EditResultContent() {
 
   const handleSave = async () => {
     setSaving(true);
-    // Only map and filter through the active subjects for THIS class
     const subjectsArray = activeSubjects
       .map((sub) => ({
         subject: sub,
@@ -125,10 +121,10 @@ function EditResultContent() {
           term,
           session,
           subjects: subjectsArray,
+          timesPresent, // Sending ONLY times present
         }),
       });
       if (!res.ok) throw new Error("Failed to save");
-
       alert("Result saved successfully and positions recalculated!");
       router.push("/results");
       router.refresh();
@@ -156,7 +152,6 @@ function EditResultContent() {
   return (
     <>
       <style jsx global>{`
-        /* Hide number input up/down arrows on all browsers */
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
           -webkit-appearance: none;
@@ -166,7 +161,6 @@ function EditResultContent() {
           -moz-appearance: textfield;
           appearance: textfield;
         }
-        /* Nice scroll for the table on phone */
         .edit-table-scroll {
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
@@ -217,7 +211,52 @@ function EditResultContent() {
             {className} | {term} Term | {session}
           </p>
 
-          {/* Scroll wrapper - whole table scrolls together */}
+          {/* ONLY TIMES PRESENT HERE */}
+          <div
+            style={{
+              display: "flex",
+              gap: "16px",
+              marginBottom: "24px",
+              background: "#0f172a",
+              padding: "16px",
+              borderRadius: "12px",
+              border: "1px solid #1e293b",
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <label
+                style={{
+                  display: "block",
+                  color: "#94a3b8",
+                  fontSize: "13px",
+                  marginBottom: "8px",
+                  fontWeight: "bold",
+                }}
+              >
+                No. of Times Present
+              </label>
+              <input
+                type="number"
+                value={timesPresent}
+                onChange={(e) => setTimesPresent(e.target.value)}
+                placeholder="e.g. 115"
+                style={{
+                  width: "100%",
+                  height: "52px",
+                  padding: "12px 8px",
+                  borderRadius: "10px",
+                  background: "#020617",
+                  border: "1px solid #334155",
+                  color: "#fff",
+                  textAlign: "center",
+                  outline: "none",
+                  fontSize: "17px",
+                  fontWeight: 700,
+                }}
+              />
+            </div>
+          </div>
+
           <div className="edit-table-scroll">
             <table
               style={{
@@ -236,53 +275,23 @@ function EditResultContent() {
                   }}
                 >
                   <th style={{ padding: "12px 10px" }}>Subject</th>
-                  <th
-                    style={{
-                      padding: "12px 10px",
-                      width: "92px",
-                      minWidth: "92px",
-                    }}
-                  >
+                  <th style={{ padding: "12px 10px", width: "92px" }}>
                     CA1 (20)
                   </th>
-                  <th
-                    style={{
-                      padding: "12px 10px",
-                      width: "92px",
-                      minWidth: "92px",
-                    }}
-                  >
+                  <th style={{ padding: "12px 10px", width: "92px" }}>
                     CA2 (20)
                   </th>
-                  <th
-                    style={{
-                      padding: "12px 10px",
-                      width: "92px",
-                      minWidth: "92px",
-                    }}
-                  >
+                  <th style={{ padding: "12px 10px", width: "92px" }}>
                     CA3 (20)
                   </th>
-                  <th
-                    style={{
-                      padding: "12px 10px",
-                      width: "92px",
-                      minWidth: "92px",
-                    }}
-                  >
+                  <th style={{ padding: "12px 10px", width: "92px" }}>
                     Exam (40)
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {activeSubjects.map((sub) => (
-                  <tr
-                    key={sub}
-                    style={{
-                      borderBottom: "1px solid #1e293b",
-                      transition: "background 0.2s",
-                    }}
-                  >
+                  <tr key={sub} style={{ borderBottom: "1px solid #1e293b" }}>
                     <td
                       style={{
                         padding: "10px",
@@ -296,7 +305,6 @@ function EditResultContent() {
                       <td key={field} style={{ padding: "6px 6px" }}>
                         <input
                           type="number"
-                          inputMode="numeric"
                           value={scores[sub]?.[field] || ""}
                           onChange={(e) =>
                             handleChange(sub, field, e.target.value)
@@ -322,16 +330,6 @@ function EditResultContent() {
               </tbody>
             </table>
           </div>
-          <p
-            style={{
-              textAlign: "center",
-              color: "#64748b",
-              fontSize: "12px",
-              margin: "10px 0 0 0",
-            }}
-          >
-            ← Scroll sideways to see all scores →
-          </p>
 
           <div style={{ display: "flex", gap: "10px", marginTop: "30px" }}>
             <button

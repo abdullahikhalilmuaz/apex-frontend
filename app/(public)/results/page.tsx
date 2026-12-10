@@ -34,6 +34,9 @@ export default function PublicBroadsheet() {
   const [className, setClassName] = useState("Primary 1");
   const [term, setTerm] = useState("First");
   const [session, setSession] = useState("2026/2027");
+  
+  // NEW: Hardcoded class value for times school open
+  const [openDays, setOpenDays] = useState("120"); 
 
   const [results, setResults] = useState<any[]>([]);
   const [subjects, setSubjects] = useState<string[]>([]);
@@ -126,7 +129,6 @@ export default function PublicBroadsheet() {
           min-width: 720px;
           width: 100%;
         }
-        /* NO sticky columns anymore - everything scrolls together */
 
         /* --- RESPONSIVE: top filters smaller on small screens --- */
         @media (max-width: 768px) {
@@ -295,119 +297,58 @@ export default function PublicBroadsheet() {
               border: "1px solid rgba(255,255,255,0.16)",
             }}
           >
-            <div
-              className="filter-field"
-              style={{ flex: 1, minWidth: "150px" }}
-            >
-              <label
-                className="filter-label"
-                style={{
-                  display: "block",
-                  color: "#E2E8F0",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  marginBottom: "8px",
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                }}
-              >
+            <div className="filter-field" style={{ flex: 1, minWidth: "150px" }}>
+              <label className="filter-label" style={{ display: "block", color: "#E2E8F0", fontSize: "11px", fontWeight: 700, marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
                 ✨ Class
               </label>
-              <select
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                style={S.select}
-                className="filter-select"
-              >
-                {CLASSES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
+              <select value={className} onChange={(e) => setClassName(e.target.value)} style={S.select} className="filter-select">
+                {CLASSES.map((c) => <option key={c} value={c}>{c}</option>)}
               </select>
             </div>
-            <div
-              className="filter-field"
-              style={{ flex: 1, minWidth: "150px" }}
-            >
-              <label
-                className="filter-label"
-                style={{
-                  display: "block",
-                  color: "#E2E8F0",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  marginBottom: "8px",
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                }}
-              >
+            
+            <div className="filter-field" style={{ flex: 1, minWidth: "150px" }}>
+              <label className="filter-label" style={{ display: "block", color: "#E2E8F0", fontSize: "11px", fontWeight: 700, marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
                 📚 Term
               </label>
-              <select
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-                style={S.select}
-                className="filter-select"
-              >
-                {TERMS.map((t) => (
-                  <option key={t} value={t}>
-                    {t} Term
-                  </option>
-                ))}
+              <select value={term} onChange={(e) => setTerm(e.target.value)} style={S.select} className="filter-select">
+                {TERMS.map((t) => <option key={t} value={t}>{t} Term</option>)}
               </select>
             </div>
-            <div
-              className="filter-field"
-              style={{ flex: 1, minWidth: "150px" }}
-            >
-              <label
-                className="filter-label"
-                style={{
-                  display: "block",
-                  color: "#E2E8F0",
-                  fontSize: "11px",
-                  fontWeight: 700,
-                  marginBottom: "8px",
-                  textTransform: "uppercase",
-                  letterSpacing: "1px",
-                }}
-              >
+            
+            <div className="filter-field" style={{ flex: 1, minWidth: "150px" }}>
+              <label className="filter-label" style={{ display: "block", color: "#E2E8F0", fontSize: "11px", fontWeight: 700, marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
                 🗓️ Session
               </label>
-              <select
-                value={session}
-                onChange={(e) => setSession(e.target.value)}
-                style={S.select}
-                className="filter-select"
-              >
-                {SESSIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
+              <select value={session} onChange={(e) => setSession(e.target.value)} style={S.select} className="filter-select">
+                {SESSIONS.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>
 
-            <div
-              className="filter-actions"
-              style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}
-            >
-              <button
-                onClick={() => window.print()}
-                style={S.printBtn}
-                className="filter-btn"
-              >
+            {/* NEW: School Open Input */}
+            <div className="filter-field" style={{ flex: 1, minWidth: "150px" }}>
+              <label className="filter-label" style={{ display: "block", color: "#E2E8F0", fontSize: "11px", fontWeight: 700, marginBottom: "8px", textTransform: "uppercase", letterSpacing: "1px" }}>
+                🏫 School Open (Days)
+              </label>
+              <input
+                type="number"
+                value={openDays}
+                onChange={(e) => setOpenDays(e.target.value)}
+                placeholder="e.g. 120"
+                style={S.select}
+                className="filter-select"
+              />
+            </div>
+
+            <div className="filter-actions" style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+              <button onClick={() => window.print()} style={S.printBtn} className="filter-btn">
                 🖨 Print Broadsheet
               </button>
+              
+              {/* UPDATED: Passing openDays via URL */}
               <a
-                href={`/results/print/${encodeURIComponent(className)}?term=${term}&session=${encodeURIComponent(session)}`}
+                href={`/results/print/${encodeURIComponent(className)}?term=${term}&session=${encodeURIComponent(session)}&open=${openDays}`}
                 target="_blank"
-                style={{
-                  ...S.printBtn,
-                  background: "linear-gradient(135deg, #10B981, #059669)",
-                  boxShadow: "0 8px 20px rgba(16,185,129,0.35)",
-                }}
+                style={{ ...S.printBtn, background: "linear-gradient(135deg, #10B981, #059669)", boxShadow: "0 8px 20px rgba(16,185,129,0.35)" }}
                 className="filter-btn"
               >
                 🖨 Print Report Cards
@@ -415,150 +356,35 @@ export default function PublicBroadsheet() {
             </div>
           </div>
 
-          {loading && (
-            <p style={{ textAlign: "center", color: "#CBD5E1" }}>
-              Loading results...
-            </p>
-          )}
-          {error && (
-            <p style={{ textAlign: "center", color: "#FCA5A5" }}>{error}</p>
-          )}
+          {loading && <p style={{ textAlign: "center", color: "#CBD5E1" }}>Loading results...</p>}
+          {error && <p style={{ textAlign: "center", color: "#FCA5A5" }}>{error}</p>}
 
           {/* PRINTABLE TABLE - GLASS */}
           {!loading && !error && results.length > 0 && (
-            <div
-              className="print-area"
-              style={{
-                background: "rgba(2, 10, 48, 0.62)",
-                backdropFilter: "blur(22px) saturate(150%)",
-                WebkitBackdropFilter: "blur(22px) saturate(150%)",
-                padding: "36px",
-                borderRadius: "24px",
-                boxShadow:
-                  "0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22)",
-                border: "1px solid rgba(255,255,255,0.18)",
-              }}
-            >
-              <div
-                className="broadsheet-head"
-                style={{ textAlign: "center", marginBottom: "28px" }}
-              >
-                <h1
-                  className="broadsheet-title"
-                  style={{
-                    fontSize: "30px",
-                    margin: 0,
-                    fontWeight: 800,
-                    letterSpacing: "-0.5px",
-                    background:
-                      "linear-gradient(90deg, #FFFFFF 20%, #93C5FD 50%, #C4B5FD 80%)",
-                    WebkitBackgroundClip: "text",
-                    WebkitTextFillColor: "transparent",
-                    backgroundClip: "text",
-                  }}
-                >
+            <div className="print-area" style={{ background: "rgba(2, 10, 48, 0.62)", backdropFilter: "blur(22px) saturate(150%)", WebkitBackdropFilter: "blur(22px) saturate(150%)", padding: "36px", borderRadius: "24px", boxShadow: "0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.22)", border: "1px solid rgba(255,255,255,0.18)" }}>
+              <div className="broadsheet-head" style={{ textAlign: "center", marginBottom: "28px" }}>
+                <h1 className="broadsheet-title" style={{ fontSize: "30px", margin: 0, fontWeight: 800, letterSpacing: "-0.5px", background: "linear-gradient(90deg, #FFFFFF 20%, #93C5FD 50%, #C4B5FD 80%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>
                   APEX GLOBAL ACADEMY
                 </h1>
-                <h2
-                  className="broadsheet-subtitle"
-                  style={{
-                    fontSize: "15px",
-                    margin: "10px 0 16px",
-                    color: "#CBD5E1",
-                    fontWeight: 500,
-                  }}
-                >
+                <h2 className="broadsheet-subtitle" style={{ fontSize: "15px", margin: "10px 0 16px", color: "#CBD5E1", fontWeight: 500 }}>
                   {term} Term Broadsheet · {session}
                 </h2>
-                <span
-                  className="broadsheet-pill"
-                  style={{
-                    fontSize: "13px",
-                    background: "rgba(255,255,255,0.12)",
-                    backdropFilter: "blur(10px)",
-                    border: "1px solid rgba(255,255,255,0.22)",
-                    color: "#FFFFFF",
-                    padding: "7px 18px",
-                    borderRadius: "999px",
-                    fontWeight: 700,
-                    boxShadow: "0 4px 16px rgba(0,0,0,0.25)",
-                    display: "inline-block",
-                  }}
-                >
+                <span className="broadsheet-pill" style={{ fontSize: "13px", background: "rgba(255,255,255,0.12)", backdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.22)", color: "#FFFFFF", padding: "7px 18px", borderRadius: "999px", fontWeight: 700, boxShadow: "0 4px 16px rgba(0,0,0,0.25)", display: "inline-block" }}>
                   Class: {className}
                 </span>
               </div>
 
-              <div
-                className="table-scroll"
-                style={{
-                  borderRadius: "16px",
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(255,255,255,0.04)",
-                }}
-              >
-                <table
-                  className="broadsheet-table"
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    fontSize: "13px",
-                    textAlign: "center",
-                  }}
-                >
+              <div className="table-scroll" style={{ borderRadius: "16px", border: "1px solid rgba(255,255,255,0.16)", background: "rgba(255,255,255,0.04)" }}>
+                <table className="broadsheet-table" style={{ width: "100%", borderCollapse: "collapse", fontSize: "13px", textAlign: "center" }}>
                   <thead>
-                    <tr
-                      style={{
-                        background: "rgba(255,255,255,0.08)",
-                        borderBottom: "1px solid rgba(255,255,255,0.16)",
-                      }}
-                    >
-                      <th style={{ ...S.th, width: "50px", minWidth: "50px" }}>
-                        Pos
-                      </th>
-                      <th
-                        style={{
-                          ...S.th,
-                          textAlign: "left",
-                          minWidth: "140px",
-                        }}
-                      >
-                        Student Name
-                      </th>
+                    <tr style={{ background: "rgba(255,255,255,0.08)", borderBottom: "1px solid rgba(255,255,255,0.16)" }}>
+                      <th style={{ ...S.th, width: "50px", minWidth: "50px" }}>Pos</th>
+                      <th style={{ ...S.th, textAlign: "left", minWidth: "140px" }}>Student Name</th>
                       {subjects.map((sub) => (
-                        <th
-                          key={sub}
-                          style={{
-                            ...S.th,
-                            fontSize: "10px",
-                            padding: "14px 6px",
-                            verticalAlign: "bottom",
-                            minWidth: "64px",
-                          }}
-                        >
-                          {sub}
-                        </th>
+                        <th key={sub} style={{ ...S.th, fontSize: "10px", padding: "14px 6px", verticalAlign: "bottom", minWidth: "64px" }}>{sub}</th>
                       ))}
-                      <th
-                        style={{
-                          ...S.th,
-                          color: "#FFFFFF",
-                          fontWeight: 700,
-                          minWidth: "60px",
-                        }}
-                      >
-                        Total
-                      </th>
-                      <th
-                        style={{
-                          ...S.th,
-                          color: "#FFFFFF",
-                          fontWeight: 700,
-                          minWidth: "60px",
-                        }}
-                      >
-                        Avg
-                      </th>
+                      <th style={{ ...S.th, color: "#FFFFFF", fontWeight: 700, minWidth: "60px" }}>Total</th>
+                      <th style={{ ...S.th, color: "#FFFFFF", fontWeight: 700, minWidth: "60px" }}>Avg</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -571,92 +397,31 @@ export default function PublicBroadsheet() {
                           onClick={() => goToStudent(r)}
                           onMouseEnter={() => setHoveredRow(rowKey)}
                           onMouseLeave={() => setHoveredRow(null)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              goToStudent(r);
-                            }
-                          }}
+                          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goToStudent(r); } }}
                           tabIndex={0}
                           role="button"
-                          aria-label={`Edit result for ${r.studentId?.firstName} ${r.studentId?.lastName}`}
                           title="Click to edit this student result"
-                          style={{
-                            borderBottom: "1px solid rgba(255,255,255,0.08)",
-                            background: isHovered
-                              ? "rgba(59,130,246,0.22)"
-                              : i % 2 === 0
-                                ? "rgba(255,255,255,0.05)"
-                                : "rgba(255,255,255,0.02)",
-                            cursor: "pointer",
-                            transition: "background 0.18s ease",
-                          }}
+                          style={{ borderBottom: "1px solid rgba(255,255,255,0.08)", background: isHovered ? "rgba(59,130,246,0.22)" : i % 2 === 0 ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.02)", cursor: "pointer", transition: "background 0.18s ease" }}
                         >
-                          <td
-                            style={{
-                              ...S.td,
-                              fontWeight: 700,
-                              color: r.position === 1 ? "#FBBF24" : "#CBD5E1",
-                            }}
-                          >
-                            {r.position === 1 ? "🥇 " : ""}
-                            {getOrdinal(r.position)}
+                          <td style={{ ...S.td, fontWeight: 700, color: r.position === 1 ? "#FBBF24" : "#CBD5E1" }}>
+                            {r.position === 1 ? "🥇 " : ""}{getOrdinal(r.position)}
                           </td>
-                          <td
-                            style={{
-                              ...S.td,
-                              textAlign: "left",
-                              whiteSpace: "nowrap",
-                              color: "#FFFFFF",
-                              fontWeight: 600,
-                            }}
-                          >
+                          <td style={{ ...S.td, textAlign: "left", whiteSpace: "nowrap", color: "#FFFFFF", fontWeight: 600 }}>
                             {r.studentId?.firstName} {r.studentId?.lastName}
                           </td>
                           {subjects.map((sub) => {
-                            const score = r.subjects?.find(
-                              (s: any) => s.subject === sub,
-                            );
-                            return (
-                              <td key={sub} style={S.td}>
-                                {score ? score.total : "-"}
-                              </td>
-                            );
+                            const score = r.subjects?.find((s: any) => s.subject === sub);
+                            return <td key={sub} style={S.td}>{score ? score.total : "-"}</td>;
                           })}
-                          <td
-                            style={{
-                              ...S.td,
-                              fontWeight: 800,
-                              color: "#FFFFFF",
-                            }}
-                          >
-                            {r.totalScore || 0}
-                          </td>
-                          <td
-                            style={{
-                              ...S.td,
-                              color: "#E2E8F0",
-                              fontWeight: 600,
-                            }}
-                          >
-                            {r.average || 0}
-                          </td>
+                          <td style={{ ...S.td, fontWeight: 800, color: "#FFFFFF" }}>{r.totalScore || 0}</td>
+                          <td style={{ ...S.td, color: "#E2E8F0", fontWeight: 600 }}>{r.average || 0}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
-              <p
-                className="no-print"
-                style={{
-                  textAlign: "center",
-                  color: "rgba(255,255,255,0.55)",
-                  fontSize: "12px",
-                  marginTop: "16px",
-                  marginBottom: 0,
-                }}
-              >
+              <p className="no-print" style={{ textAlign: "center", color: "rgba(255,255,255,0.55)", fontSize: "12px", marginTop: "16px", marginBottom: 0 }}>
                 ← Scroll sideways to see all subjects · Click any row to edit →
               </p>
             </div>
