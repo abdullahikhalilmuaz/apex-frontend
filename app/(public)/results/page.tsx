@@ -36,7 +36,7 @@ export default function PublicBroadsheet() {
   const [session, setSession] = useState("2026/2027");
   
   // NEW: Hardcoded class value for times school open
-  const [openDays, setOpenDays] = useState("120"); 
+  const [openDays, setOpenDays] = useState("134"); 
 
   const [results, setResults] = useState<any[]>([]);
   const [subjects, setSubjects] = useState<string[]>([]);
